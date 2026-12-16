@@ -483,6 +483,9 @@ async fn session<S: AsyncRead + AsyncWrite + Unpin>(
             _ => format!("{tag} BAD unknown command\r\n").into_bytes(),
         };
         stream.write_all(&reply).await?;
+        // Over TLS the last records of a large reply can stay in rustls' buffer when the socket
+        // was full; without a flush they would wait for the next command, which never comes.
+        stream.flush().await?;
     }
 }
 
