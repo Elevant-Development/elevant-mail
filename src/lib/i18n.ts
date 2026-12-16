@@ -6,6 +6,8 @@
 import { de } from "@/locales/de";
 import { en } from "@/locales/en";
 
+import { isMac } from "./platform";
+
 export type MessageKey = keyof typeof de;
 
 export const languages = {
@@ -52,9 +54,24 @@ const messages: Record<MessageKey, string> = languages[language].messages;
 
 if (typeof document !== "undefined") document.documentElement.lang = language;
 
+/** The suffix of a key's macOS variant: menu bar instead of tray, ⌘ instead of Ctrl. */
+const MAC_SUFFIX = ".mac";
+
+/** A key's text, on macOS its `.mac` variant where there is one. */
+export function messageFor(
+  catalog: Record<MessageKey, string>,
+  key: MessageKey,
+  mac: boolean,
+): string {
+  const variant = mac
+    ? (catalog as Record<string, string | undefined>)[key + MAC_SUFFIX]
+    : undefined;
+  return variant ?? catalog[key];
+}
+
 /** Looks up a UI string and fills `{name}` placeholders from `vars`. */
 export function t(key: MessageKey, vars?: Record<string, string | number>): string {
-  const template = messages[key];
+  const template = messageFor(messages, key, isMac);
   if (!vars) return template;
   return template.replace(/\{(\w+)\}/g, (placeholder, name: string) =>
     name in vars ? String(vars[name]) : placeholder,

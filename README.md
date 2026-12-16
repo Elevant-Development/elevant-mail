@@ -3,7 +3,7 @@
 [![CI](https://github.com/Elevant-Development/elevant-mail/actions/workflows/ci.yml/badge.svg)](https://github.com/Elevant-Development/elevant-mail/actions/workflows/ci.yml)
 [![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue)](LICENSE)
 
-A fast, private mail client for Linux and Windows. All your IMAP accounts in one window, with a
+A fast, private mail client for Linux, macOS and Windows. All your IMAP accounts in one window, with a
 unified inbox and a calm interface, for reading and writing mail, with your calendars and
 contacts beside it.
 
@@ -121,6 +121,20 @@ Windows 10 and 11, 64-bit. Download the `…_x64-setup.exe` file and run it.
 The installer is not code-signed yet, so Windows SmartScreen may warn that it does not know the
 app. Click **More info**, then **Run anyway**. Passwords go into the Windows Credential Manager.
 
+### macOS
+
+macOS 13 Ventura or newer, on Macs with Apple silicon or Intel. Download the `…_universal.dmg`
+file, open it and drag Elevant Mail into **Applications**.
+
+The app is not signed by Apple yet, so macOS refuses the first start with a note that it could
+not check the app. Click **Done**, open **System Settings → Privacy & Security**, scroll down to
+the note about Elevant Mail and click **Open Anyway**, then confirm. From then on it starts
+normally.
+
+Passwords go into the macOS Keychain. Because the app is not signed yet, macOS may ask after an
+update whether Elevant Mail may use them: enter your Mac password and choose **Always Allow**.
+Closing the window keeps Elevant Mail in the Dock and the menu bar; quit it with `⌘Q`.
+
 ### Updates
 
 Once a day Elevant Mail asks GitHub whether a newer version was released and then shows it at
@@ -223,6 +237,8 @@ the app keeps offline.
 | `Ctrl+Enter`         | Send (while writing)                                                  |
 | `Ctrl+K`             | Add a link (while writing)                                            |
 
+On a Mac, `⌘` takes the place of `Ctrl`.
+
 `Ctrl`-click adds a message to the selection, `Shift`-click selects a range. `Tab` reaches each
 part of the window once; in the folder tree the arrow keys move, `→` opens a folder and `←`
 closes it. Inside an open message the arrow keys scroll. Shortcuts pause while you type in a field
@@ -246,7 +262,8 @@ or a dialog is open.
   load them for one mail or always for a sender. Links open in your browser, with a warning when
   the shown address differs from the real one.
 - **Your data on disk:** the mail cache is a SQLite database in `~/.local/share/dev.elevant.mail/`
-  on Linux and `%APPDATA%\dev.elevant.mail\` on Windows. Removing an account in the app deletes
+  on Linux, `~/Library/Application Support/dev.elevant.mail/` on macOS and
+  `%APPDATA%\dev.elevant.mail\` on Windows. Removing an account in the app deletes
   its mail from that cache and its password from the keyring; the mail on the server stays.
 
 Found a security problem? Please report it privately, see [SECURITY.md](SECURITY.md).

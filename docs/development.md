@@ -8,12 +8,12 @@ Built with [Tauri 2](https://tauri.app), React, TypeScript, Tailwind CSS and Rus
 
 ## Requirements
 
-|         | Linux (Ubuntu/Debian)                                  | Windows 10/11                                                                                                                                                  |
-| ------- | ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Rust    | stable via [rustup](https://rustup.rs) (1.98 or newer) | stable via rustup, MSVC toolchain                                                                                                                              |
-| Node.js | 22 or newer                                            | 22 or newer                                                                                                                                                    |
-| pnpm    | 12 (`npm install -g pnpm`)                             | 12 (`npm install -g pnpm`)                                                                                                                                     |
-| System  | packages below                                         | [Microsoft C++ Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/) with "Desktop development with C++"; WebView2 is part of Windows 10/11 |
+| | Linux (Ubuntu/Debian) | Windows 10/11 | macOS 13 or newer |
+| --- | --- | --- | --- |
+| Rust | stable via [rustup](https://rustup.rs) (1.98 or newer) | stable via rustup, MSVC toolchain | stable via rustup |
+| Node.js | 22 or newer | 22 or newer | 22 or newer |
+| pnpm | 12 (`npm install -g pnpm`) | 12 (`npm install -g pnpm`) | 12 (`npm install -g pnpm`) |
+| System | packages below | [Microsoft C++ Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/) with "Desktop development with C++"; WebView2 is part of Windows 10/11 | Xcode Command Line Tools (`xcode-select --install`) |
 
 System packages on Ubuntu/Debian:
 
@@ -42,7 +42,7 @@ pnpm format       # Prettier and rustfmt
 cargo deny check  # licences and known vulnerabilities (cargo install cargo-deny)
 ```
 
-CI (`.github/workflows/ci.yml`) runs the same on Linux and Windows for every push and pull
+CI (`.github/workflows/ci.yml`) runs the same on Linux, macOS and Windows for every push and pull
 request. It also checks that the generated TypeScript types are current and that the build loads
 nothing from the web (`scripts/check-no-external-urls.mjs`).
 
@@ -85,13 +85,17 @@ The bundles end up in `target/release/bundle/`:
 
 - Linux: `deb/*.deb`, `appimage/*.AppImage` (and `rpm/*.rpm`)
 - Windows: `nsis/*-setup.exe`
+- macOS: `macos/*.app`, `dmg/*.dmg` for the Mac's own processor. The release builds one image
+  for Apple silicon and Intel: `rustup target add aarch64-apple-darwin x86_64-apple-darwin`, then
+  `pnpm tauri build --target universal-apple-darwin`; it ends up in
+  `target/universal-apple-darwin/release/bundle/dmg/`.
 
 ## Releases
 
 1. Raise the version in `package.json`, `Cargo.toml` and `src-tauri/tauri.conf.json`.
 2. Add the version's section to `CHANGELOG.md` (`## 0.3.0 – date`, below it `###` headings).
 3. Commit, then tag: `git tag -a v0.3.0 -m "Elevant Mail 0.3.0" && git push origin v0.3.0`.
-4. `.github/workflows/release.yml` builds the Linux and Windows installers into a draft release
+4. `.github/workflows/release.yml` builds the Linux, macOS and Windows installers into a draft release
    whose text is that section, and fails without one. Test the installers and publish the draft.
 
 ## Troubleshooting

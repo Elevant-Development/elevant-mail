@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { de } from "@/locales/de";
 
-import { languages, type MessageKey, resolveLanguage, tCount } from "./i18n";
+import { languages, messageFor, type MessageKey, resolveLanguage, tCount } from "./i18n";
 
 describe("resolveLanguage", () => {
   it("follows the system when there is a translation", () => {
@@ -26,6 +26,20 @@ describe("translations", () => {
       for (const key of Object.keys(de) as MessageKey[]) {
         expect(placeholders(messages[key]), `${language}: ${key}`).toEqual(placeholders(de[key]));
       }
+    }
+  });
+});
+
+describe("macOS variants", () => {
+  it("replace the text on macOS only", () => {
+    expect(messageFor(de, "compose.sendHint", true)).toBe("⌘↩");
+    expect(messageFor(de, "compose.sendHint", false)).toBe("Strg+Enter");
+    expect(messageFor(de, "compose.send", true)).toBe("Senden");
+  });
+
+  it("belong to a key of their own", () => {
+    for (const key of Object.keys(de)) {
+      if (key.endsWith(".mac")) expect(Object.keys(de)).toContain(key.replace(/\.mac$/, ""));
     }
   });
 });
