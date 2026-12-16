@@ -3,6 +3,13 @@
 What changed in each version of Elevant Mail. The release workflow takes a version's section as
 the text of its GitHub release, so every version gets its entry before it is tagged.
 
+## Unreleased
+
+### Security
+
+- **Sending mail uses lettre 0.11.26**, which fixes five flaws (RUSTSEC-2026-0665 to -0669): among them SMTP command injection through a line break in a command's argument, header injection through a line break in a header's name, and a slow-down on text made of very many short lines.
+- **serde_json 1.0.157, url 2.5.9 and cookie 0.18.4** fix five more (RUSTSEC-2026-0649, -0650, -0659, -0592 and -0594): among them a stack overflow when reading deeply nested JSON, as the app does with replies from servers and requests from AI agents.
+
 ## 0.9.1 – 2026-11-19
 
 Elevant Mail 0.9.1 lets AI agents throw away drafts they no longer need, and shows them the drafts they wrote in the drafts folder.
