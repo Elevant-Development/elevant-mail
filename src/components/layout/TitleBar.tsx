@@ -6,6 +6,7 @@ import { IconButton } from "@/components/common/IconButton";
 import { SearchInput } from "@/components/common/SearchInput";
 import { UpdateNotice } from "@/components/updates/UpdateNotice";
 import { t } from "@/lib/i18n";
+import { isMac } from "@/lib/platform";
 import { usesMockData } from "@/lib/tauri";
 import { cn } from "@/lib/utils";
 import { useCalendarStore } from "@/stores/calendar";
@@ -19,6 +20,9 @@ interface TitleBarProps {
   /** Wide layout shows the app name above the sidebar, narrow layout a sidebar toggle. */
   isWide: boolean;
 }
+
+/** macOS draws its own window buttons (traffic lights) over the bar's left end. */
+const trafficLights = isTauri() && isMac;
 
 export function TitleBar({ isWide }: TitleBarProps) {
   const sidebarOpen = useUiStore((s) => s.sidebarOpen);
@@ -37,6 +41,7 @@ export function TitleBar({ isWide }: TitleBarProps) {
           data-tauri-drag-region
           className={cn(
             "flex shrink-0 items-center gap-2.5 px-3 select-none *:pointer-events-none",
+            trafficLights && "pl-[72px]",
             navWidth,
           )}
         >
@@ -44,12 +49,15 @@ export function TitleBar({ isWide }: TitleBarProps) {
           <span className="text-[15px] font-semibold tracking-tight">Elevant Mail</span>
         </div>
       ) : (
-        <IconButton
-          label={t("titlebar.toggleSidebar")}
-          icon={<Icon name="sidebar" />}
-          aria-expanded={sidebarOpen}
-          onClick={() => setSidebarOpen(!sidebarOpen)}
-        />
+        <>
+          {trafficLights && <div data-tauri-drag-region className="w-[62px] shrink-0" />}
+          <IconButton
+            label={t("titlebar.toggleSidebar")}
+            icon={<Icon name="sidebar" />}
+            aria-expanded={sidebarOpen}
+            onClick={() => setSidebarOpen(!sidebarOpen)}
+          />
+        </>
       )}
       {mail ? (
         <SearchInput className={isWide ? cn("shrink-0", listWidth) : "min-w-0 flex-1"} />
@@ -72,7 +80,7 @@ export function TitleBar({ isWide }: TitleBarProps) {
           icon={<Icon name="settings" />}
           onClick={() => openSettings({ section: "accounts", accountId: null })}
         />
-        {isTauri() && <WindowControls />}
+        {isTauri() && !trafficLights && <WindowControls />}
       </div>
     </header>
   );

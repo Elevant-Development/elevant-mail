@@ -147,8 +147,17 @@ pub fn run() {
             commands::calendar::set_caldav,
             commands::calendar::answer_invitation,
         ])
-        .run(tauri::generate_context!())
-        .expect("failed to start Elevant Mail");
+        .build(tauri::generate_context!())
+        .expect("failed to start Elevant Mail")
+        .run(|app, event| {
+            // macOS: a click on the Dock icon brings back the window that closing hid.
+            #[cfg(target_os = "macos")]
+            if let tauri::RunEvent::Reopen { .. } = event {
+                tray::show(app);
+            }
+            #[cfg(not(target_os = "macos"))]
+            let _ = (app, event);
+        });
 }
 
 /// Serves AI agents over MCP until stdin ends; the exit code. Logs go to stderr, stdout carries

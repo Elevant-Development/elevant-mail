@@ -281,6 +281,7 @@ export const en: Record<MessageKey, string> = {
 
   "selection.count": "{count} messages selected",
   "selection.hint": "Ctrl-click adds single messages, Shift-click a range.",
+  "selection.hint.mac": "⌘-click adds single messages, Shift-click a range.",
   "selection.clear": "Clear selection",
   "selection.markRead": "Mark as read",
   "selection.markUnread": "Mark as unread",
@@ -531,6 +532,7 @@ export const en: Record<MessageKey, string> = {
   "compose.send": "Send",
   "compose.sending": "Sending …",
   "compose.sendHint": "Ctrl+Enter",
+  "compose.sendHint.mac": "⌘↩",
   "compose.sent": "Mail sent",
   "compose.close": "Close, keep the draft",
   "compose.discard": "Discard draft",
@@ -542,12 +544,16 @@ export const en: Record<MessageKey, string> = {
   "compose.suggestions": "Suggestions",
   "compose.format": "Formatting",
   "compose.format.bold": "Bold (Ctrl+B)",
+  "compose.format.bold.mac": "Bold (⌘B)",
   "compose.format.italic": "Italic (Ctrl+I)",
+  "compose.format.italic.mac": "Italic (⌘I)",
   "compose.format.underline": "Underline (Ctrl+U)",
+  "compose.format.underline.mac": "Underline (⌘U)",
   "compose.format.bulletList": "Bulleted list",
   "compose.format.orderedList": "Numbered list",
   "compose.format.quote": "Quote",
   "compose.format.link": "Link (Ctrl+K)",
+  "compose.format.link.mac": "Link (⌘K)",
   "compose.format.removeFormat": "Clear formatting",
   "compose.link.placeholder": "https://…",
   "compose.link.apply": "Apply",
@@ -660,11 +666,17 @@ export const en: Record<MessageKey, string> = {
   "tray.unread.other": "Elevant Mail – {count} unread messages",
   "tray.hiddenNotice":
     "Elevant Mail keeps running in the background and tells you about new mail. Quit it from its tray icon.",
+  "tray.hiddenNotice.mac":
+    "Elevant Mail keeps running in the background and tells you about new mail. Quit it with ⌘Q or from its icon in the menu bar.",
   "settings.notifications.keepRunning": "Keep running after closing",
   "settings.notifications.keepRunningHint":
     "The window goes to the tray; new mail is still fetched and announced. Quit from the tray menu.",
+  "settings.notifications.keepRunningHint.mac":
+    "The window closes, the app stays in the Dock and the menu bar; new mail is still fetched and announced. Quit with ⌘Q.",
   "settings.notifications.autostart": "Start at login",
   "settings.notifications.autostartHint": "Starts with the system in the tray, without a window.",
+  "settings.notifications.autostartHint.mac":
+    "Starts with the system in the menu bar, without a window.",
   "settings.agents": "AI agents",
   "agents.intro":
     "AI agents such as Claude Code can search and read your mail over MCP without access of their own to your accounts. Per account you decide what else they may do. They can never send or delete for good, and they get no passwords.",

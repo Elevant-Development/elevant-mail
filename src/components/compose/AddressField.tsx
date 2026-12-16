@@ -54,13 +54,18 @@ export function AddressField({ label, addresses, onChange, autoFocus, extra }: A
       event.preventDefault();
       const step = event.key === "ArrowDown" ? 1 : -1;
       setActive(Math.min(Math.max(current + step, 0), suggestions.length - 1));
-    } else if ((event.key === "Enter" || event.key === "Tab") && !event.ctrlKey && text.trim()) {
+    } else if (
+      (event.key === "Enter" || event.key === "Tab") &&
+      !event.ctrlKey &&
+      !event.metaKey &&
+      text.trim()
+    ) {
       const suggestion = suggestions[current];
       if (event.key === "Enter") event.preventDefault();
       if (suggestion) add([suggestion]);
       else commitText();
-    } else if (event.key === "Enter" && event.ctrlKey) {
-      // Ctrl+Enter sends; what was typed goes along.
+    } else if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
+      // Ctrl+Enter (⌘↩ on macOS) sends; what was typed goes along.
       commitText();
     } else if (event.key === "," || event.key === ";") {
       event.preventDefault();

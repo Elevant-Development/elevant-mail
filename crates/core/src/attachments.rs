@@ -62,8 +62,18 @@ const EXECUTABLE_EXTENSIONS: &[&str] = &[
     "php",
     "app",
     "pkg",
+    "mpkg",
     "dmg",
     "workflow",
+    "action",
+    "terminal",
+    "tool",
+    "scpt",
+    "scptd",
+    "applescript",
+    "fileloc",
+    "webloc",
+    "inetloc",
     "apk",
     "iso",
     "img",
@@ -86,6 +96,8 @@ const EXECUTABLE_TYPES: &[&str] = &[
     "application/x-shellscript",
     "application/x-desktop",
     "application/x-appimage",
+    "application/x-apple-diskimage",
+    "application/vnd.apple.installer+xml",
     "application/java-archive",
     "application/vnd.microsoft.portable-executable",
     "text/javascript",
@@ -104,8 +116,8 @@ pub fn is_executable(file_name: &str, mime_type: &str) -> bool {
         || EXECUTABLE_TYPES.contains(&mime_type.to_ascii_lowercase().as_str())
 }
 
-/// A name that is safe as a file name on Linux and Windows: no folders, no control or reserved
-/// characters, no reserved device names. Falls back to a name from the type.
+/// A name that is safe as a file name on Linux, macOS and Windows: no folders, no control or
+/// reserved characters, no reserved device names. Falls back to a name from the type.
 pub fn safe_file_name(name: Option<&str>, mime_type: &str) -> String {
     let cleaned: String = name
         .unwrap_or_default()
@@ -330,6 +342,9 @@ mod tests {
             "skript.ps1",
             "Bericht.docm",
             "link.lnk",
+            "Rechnung.terminal",
+            "Skript.scpt",
+            "Verknüpfung.fileloc",
         ] {
             assert!(is_executable(name, "application/octet-stream"), "{name}");
         }
