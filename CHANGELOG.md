@@ -5,6 +5,10 @@ the text of its GitHub release, so every version gets its entry before it is tag
 
 ## Unreleased
 
+### Changed
+
+- **Encrypted connections** to mail, calendar and update servers use aws-lc-rs instead of ring, whose support rustls is ending, and agree on a post-quantum key exchange (X25519MLKEM768) with servers that offer it, so that traffic recorded today stays safe from a future quantum computer. Files for moving accounts to another computer that earlier versions wrote open as before.
+
 ### Security
 
 - **Sending mail uses lettre 0.11.26**, which fixes five flaws (RUSTSEC-2026-0665 to -0669): among them SMTP command injection through a line break in a command's argument, header injection through a line break in a header's name, and a slow-down on text made of very many short lines.

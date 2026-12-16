@@ -9,10 +9,10 @@ use std::net::{Ipv4Addr, Ipv6Addr};
 use std::sync::{Arc, LazyLock, Mutex, PoisonError};
 use std::time::Duration;
 
+use aws_lc_rs::digest::{SHA256, digest};
+use aws_lc_rs::rand::{SecureRandom, SystemRandom};
 use base64::Engine;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
-use ring::digest::{SHA256, digest};
-use ring::rand::{SecureRandom, SystemRandom};
 use rustls::ClientConfig;
 use rustls_platform_verifier::BuilderVerifierExt;
 use serde::Deserialize;
@@ -96,7 +96,7 @@ pub async fn sign_in(
         return Err(Error::SignInFailed("no client id configured".into()));
     }
     let verifier = random_token(32)?;
-    let challenge = URL_SAFE_NO_PAD.encode(digest(&SHA256, verifier.as_bytes()));
+    let challenge = pkce_challenge(&verifier);
     let state = random_token(16)?;
 
     // Browsers may resolve "localhost" to either address; both listen on the same port.
@@ -268,6 +268,11 @@ fn random_token(bytes: usize) -> Result<String> {
     Ok(URL_SAFE_NO_PAD.encode(buffer))
 }
 
+/// The PKCE challenge for a verifier, by the S256 method (RFC 7636).
+fn pkce_challenge(verifier: &str) -> String {
+    URL_SAFE_NO_PAD.encode(digest(&SHA256, verifier.as_bytes()))
+}
+
 /// Answers the browser's redirect and returns the authorization code. Other requests (a
 /// favicon, a stray tab) get a 404 and the wait goes on.
 async fn wait_for_redirect(
@@ -417,7 +422,7 @@ async fn request_tokens(token_url: &str, form: &[(&str, &str)]) -> Result<Tokens
 }
 
 fn http_client() -> Result<reqwest::Client> {
-    let provider = Arc::new(rustls::crypto::ring::default_provider());
+    let provider = Arc::new(rustls::crypto::aws_lc_rs::default_provider());
     let tls = ClientConfig::builder_with_provider(provider)
         .with_safe_default_protocol_versions()
         .and_then(BuilderVerifierExt::with_platform_verifier)
@@ -508,7 +513,7 @@ mod tests {
                 let reply = match form.get("grant_type").map(String::as_str) {
                     Some("authorization_code") => {
                         let verifier = form.get("code_verifier").cloned().unwrap_or_default();
-                        let computed = URL_SAFE_NO_PAD.encode(digest(&SHA256, verifier.as_bytes()));
+                        let computed = pkce_challenge(&verifier);
                         let ok = form.get("code").map(String::as_str) == Some("the-code")
                             && expected.lock().unwrap().as_deref() == Some(computed.as_str());
                         if ok {
@@ -715,5 +720,14 @@ mod tests {
             Some("alex@contoso.example")
         );
         assert_eq!(id_token_user("not-a-token"), None);
+    }
+
+    #[test]
+    fn pkce_challenge_matches_the_rfc() {
+        // RFC 7636, appendix B.
+        assert_eq!(
+            pkce_challenge("dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk"),
+            "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM"
+        );
     }
 }

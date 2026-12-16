@@ -16,6 +16,10 @@ base64 = "0.23"
 calcard = { version = "0.3", default-features = false }
 argon2 = { version = "0.5", default-features = false, features = ["alloc"] }
 async-imap = { version = "0.12", default-features = false, features = ["runtime-tokio"] }
+# Cryptography beyond TLS: AES-256-GCM for moved accounts, SHA-256 for PKCE, system randomness.
+# prebuilt-nasm: on Windows without the NASM assembler, aws-lc-sys takes the objects it ships
+# (NASM is used where installed). Elsewhere it changes nothing.
+aws-lc-rs = { version = "1", features = ["prebuilt-nasm"] }
 elevant-mail-core = { path = "crates/core" }
 elevant-mail-mcp = { path = "crates/mcp" }
 futures = "0.3"
@@ -25,27 +29,27 @@ iana-time-zone = "0.1"
 # Dates, times and time zones (IANA database, bundled on Windows): calendar, IMAP SEARCH, stamps.
 jiff = "0.2"
 keyring = "4.2"
-# SMTP (phase 4) with the same TLS as IMAP: rustls on ring, the platform verifier, no hostname in EHLO.
-lettre = { version = "0.11", default-features = false, features = ["builder", "smtp-transport", "tokio1", "tokio1-rustls", "ring", "rustls-platform-verifier"] }
+# SMTP (phase 4) with the same TLS as IMAP: rustls on aws-lc-rs, the platform verifier, no hostname in EHLO.
+lettre = { version = "0.11", default-features = false, features = ["builder", "smtp-transport", "tokio1", "tokio1-rustls", "aws-lc-rs", "rustls-platform-verifier"] }
 mail-parser = "1"
 mime_guess = "2"
 open = "5"
 percent-encoding = "2"
 # WebDAV answers of CalDAV servers.
 quick-xml = "0.42"
-rcgen = "0.14"
-# TLS comes from our own rustls config (ring + platform verifier), like the IMAP client.
-ring = "0.17"
+rcgen = { version = "0.14", default-features = false, features = ["aws_lc_rs", "pem"] }
+# TLS comes from our own rustls config (aws-lc-rs + platform verifier), like the IMAP client.
 reqwest = { version = "0.13", default-features = false, features = ["rustls-no-provider", "form", "json"] }
 rusqlite = { version = "0.41", features = ["bundled"] }
-rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12", "logging"] }
+# aws-lc-rs with the post-quantum key exchange (X25519MLKEM768) first, as rustls does by default.
+rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", "prefer-post-quantum", "std", "tls12", "logging"] }
 rustls-platform-verifier = "0.7"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 tempfile = "3"
 thiserror = "2"
 tokio = { version = "1", features = ["net", "time", "macros", "rt-multi-thread", "io-util", "sync"] }
-tokio-rustls = { version = "0.26", default-features = false, features = ["ring", "tls12", "logging"] }
+tokio-rustls = { version = "0.26", default-features = false, features = ["aws_lc_rs", "tls12", "logging"] }
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 ts-rs = "12"
@@ -59,6 +63,11 @@ unsafe_code = "forbid"
 
 [workspace.lints.clippy]
 all = { level = "warn", priority = -1 }
+
+# AWS-LC's C code unoptimised makes every TLS handshake of the tests' servers slow (on Windows it
+# computes P-256, X25519 and ML-KEM in C), so debug builds and tests optimise it too.
+[profile.dev.package.aws-lc-sys]
+opt-level = 3
 
 [profile.release]
 codegen-units = 1
