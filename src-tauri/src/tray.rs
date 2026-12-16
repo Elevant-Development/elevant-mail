@@ -72,8 +72,9 @@ fn build(app: &AppHandle, texts: &TrayTexts) -> tauri::Result<TrayIcon<Wry>> {
     let mut builder = TrayIconBuilder::with_id("main")
         .menu(&menu(app, texts)?)
         .tooltip(&texts.tooltip)
-        // A left click opens the window (Windows); Linux trays only show the menu.
-        .show_menu_on_left_click(false)
+        // A left click opens the window (Windows); Linux trays only show the menu. In the macOS
+        // menu bar a click shows the menu, as there everywhere.
+        .show_menu_on_left_click(cfg!(target_os = "macos"))
         .on_menu_event(|app, event| match event.id().as_ref() {
             OPEN_ID => show(app),
             COMPOSE_ID => {
@@ -84,11 +85,12 @@ fn build(app: &AppHandle, texts: &TrayTexts) -> tauri::Result<TrayIcon<Wry>> {
             _ => {}
         })
         .on_tray_icon_event(|tray, event| {
-            if let TrayIconEvent::Click {
-                button: MouseButton::Left,
-                button_state: MouseButtonState::Up,
-                ..
-            } = event
+            if !cfg!(target_os = "macos")
+                && let TrayIconEvent::Click {
+                    button: MouseButton::Left,
+                    button_state: MouseButtonState::Up,
+                    ..
+                } = event
             {
                 show(tray.app_handle());
             }

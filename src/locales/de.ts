@@ -286,6 +286,8 @@ export const de = {
   "selection.count": "{count} Mails ausgewählt",
   "selection.hint":
     "Mit Strg-Klick wählst du einzelne Mails dazu, mit Umschalt-Klick einen Bereich.",
+  "selection.hint.mac":
+    "Mit ⌘-Klick wählst du einzelne Mails dazu, mit Umschalt-Klick einen Bereich.",
   "selection.clear": "Auswahl aufheben",
   "selection.markRead": "Als gelesen markieren",
   "selection.markUnread": "Als ungelesen markieren",
@@ -539,6 +541,7 @@ export const de = {
   "compose.send": "Senden",
   "compose.sending": "Wird gesendet …",
   "compose.sendHint": "Strg+Enter",
+  "compose.sendHint.mac": "⌘↩",
   "compose.sent": "Mail gesendet",
   "compose.close": "Schließen, Entwurf bleibt",
   "compose.discard": "Entwurf verwerfen",
@@ -550,12 +553,16 @@ export const de = {
   "compose.suggestions": "Vorschläge",
   "compose.format": "Formatierung",
   "compose.format.bold": "Fett (Strg+B)",
+  "compose.format.bold.mac": "Fett (⌘B)",
   "compose.format.italic": "Kursiv (Strg+I)",
+  "compose.format.italic.mac": "Kursiv (⌘I)",
   "compose.format.underline": "Unterstrichen (Strg+U)",
+  "compose.format.underline.mac": "Unterstrichen (⌘U)",
   "compose.format.bulletList": "Aufzählung",
   "compose.format.orderedList": "Nummerierte Liste",
   "compose.format.quote": "Zitat",
   "compose.format.link": "Link (Strg+K)",
+  "compose.format.link.mac": "Link (⌘K)",
   "compose.format.removeFormat": "Formatierung entfernen",
   "compose.link.placeholder": "https://…",
   "compose.link.apply": "Übernehmen",
@@ -672,11 +679,17 @@ export const de = {
   "tray.unread.other": "Elevant Mail – {count} ungelesene Mails",
   "tray.hiddenNotice":
     "Elevant Mail läuft im Hintergrund weiter und meldet neue Mails. Beenden über das Symbol im Tray.",
+  "tray.hiddenNotice.mac":
+    "Elevant Mail läuft im Hintergrund weiter und meldet neue Mails. Beenden mit ⌘Q oder über das Symbol in der Menüleiste.",
   "settings.notifications.keepRunning": "Nach dem Schließen weiterlaufen",
   "settings.notifications.keepRunningHint":
     "Das Fenster verschwindet ins Tray, neue Mails werden weiter abgerufen und gemeldet. Beenden über das Tray-Menü.",
+  "settings.notifications.keepRunningHint.mac":
+    "Das Fenster schließt sich, die App bleibt im Dock und in der Menüleiste, neue Mails werden weiter abgerufen und gemeldet. Beenden mit ⌘Q.",
   "settings.notifications.autostart": "Beim Anmelden starten",
   "settings.notifications.autostartHint": "Startet mit dem System im Tray, ohne Fenster.",
+  "settings.notifications.autostartHint.mac":
+    "Startet mit dem System in der Menüleiste, ohne Fenster.",
   "settings.agents": "KI-Agenten",
   "agents.intro":
     "KI-Agenten wie Claude Code können über MCP deine Mails durchsuchen und lesen, ohne eigenen Zugang zu deinen Konten. Pro Konto legst du fest, was sie außerdem dürfen. Senden und endgültig Löschen können sie nie, und Passwörter bekommen sie nicht.",

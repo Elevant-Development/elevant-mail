@@ -5,6 +5,11 @@ the text of its GitHub release, so every version gets its entry before it is tag
 
 ## Unreleased
 
+### New
+
+- **Elevant Mail for macOS.** A disk image for Macs with Apple silicon and with Intel, from macOS 13 Ventura on. The window keeps the Mac's own buttons, a click on the Dock icon brings it back after closing, the menu bar icon shows its menu on a click, and shortcuts and hints name `⌘` instead of Ctrl. Passwords go into the Keychain. The app is not signed by Apple yet: allow the first start once under System Settings → Privacy & Security ("Open Anyway").
+- Mac files that run code when opened (`.terminal`, AppleScript, `.fileloc` and others) are only saved, never opened directly, like programs on Windows and Linux.
+
 ### Changed
 
 - **Encrypted connections** to mail, calendar and update servers use aws-lc-rs instead of ring, whose support rustls is ending, and agree on a post-quantum key exchange (X25519MLKEM768) with servers that offer it, so that traffic recorded today stays safe from a future quantum computer. Files for moving accounts to another computer that earlier versions wrote open as before.

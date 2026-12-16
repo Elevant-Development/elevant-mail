@@ -17,7 +17,16 @@ pub fn create_main(app: &AppHandle, visible: bool) -> tauri::Result<()> {
         .find(|window| window.label == "main")
         .expect("tauri.conf.json defines the main window");
     let links = app.clone();
-    WebviewWindowBuilder::from_config(app, config)?
+    let builder = WebviewWindowBuilder::from_config(app, config)?;
+    // macOS keeps its own window buttons: the title bar stays the app's, with the traffic lights
+    // over its left end (the frontend leaves that room free and draws no buttons of its own).
+    #[cfg(target_os = "macos")]
+    let builder = builder
+        .decorations(true)
+        .title_bar_style(tauri::TitleBarStyle::Overlay)
+        .hidden_title(true)
+        .traffic_light_position(tauri::LogicalPosition::new(18.0, 17.0));
+    builder
         .visible(visible)
         // The mail frame opens every link in a new window (`<base target="_blank">`). None ever
         // opens in the app: the frontend shows the address and hands it to the system browser.

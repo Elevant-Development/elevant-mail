@@ -36,7 +36,7 @@ function ControlButton({
 
 /**
  * Minimise, maximise and close for the frameless window (the title bar replaces the system's).
- * Only rendered inside Tauri.
+ * Only rendered inside Tauri, and not on macOS, which keeps its own buttons.
  */
 export function WindowControls() {
   const [maximized, setMaximized] = useState(false);
