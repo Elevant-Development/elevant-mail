@@ -112,7 +112,7 @@ impl async_imap::Authenticator for XOAuth2 {
 
 /// TLS with the operating system's trust store and checks (revocation, enterprise CAs).
 pub fn platform_connector() -> Result<TlsConnector> {
-    let provider = Arc::new(rustls::crypto::ring::default_provider());
+    let provider = Arc::new(rustls::crypto::aws_lc_rs::default_provider());
     let config = ClientConfig::builder_with_provider(provider)
         .with_safe_default_protocol_versions()
         .and_then(BuilderVerifierExt::with_platform_verifier)

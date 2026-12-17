@@ -41,7 +41,7 @@ pub struct RemoteImages {
 
 impl RemoteImages {
     pub fn new() -> Result<Self, RemoteImageError> {
-        let provider = Arc::new(rustls::crypto::ring::default_provider());
+        let provider = Arc::new(rustls::crypto::aws_lc_rs::default_provider());
         let tls = ClientConfig::builder_with_provider(provider)
             .with_safe_default_protocol_versions()?
             .with_platform_verifier()?

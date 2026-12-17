@@ -211,7 +211,7 @@ pub async fn start(mode: Mode) -> TestServer {
 }
 
 pub async fn start_with(mode: Mode, mailbox: Mailbox) -> TestServer {
-    let provider = Arc::new(rustls::crypto::ring::default_provider());
+    let provider = Arc::new(rustls::crypto::aws_lc_rs::default_provider());
     let generated = rcgen::generate_simple_self_signed(vec!["localhost".to_owned()]).unwrap();
     let cert = CertificateDer::from(generated.cert.der().to_vec());
     let key = PrivateKeyDer::Pkcs8(PrivatePkcs8KeyDer::from(
@@ -483,6 +483,9 @@ async fn session<S: AsyncRead + AsyncWrite + Unpin>(
             _ => format!("{tag} BAD unknown command\r\n").into_bytes(),
         };
         stream.write_all(&reply).await?;
+        // Over TLS the last records of a large reply can stay in rustls' buffer when the socket
+        // was full; without a flush they would wait for the next command, which never comes.
+        stream.flush().await?;
     }
 }
 

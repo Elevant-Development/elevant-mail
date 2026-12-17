@@ -211,7 +211,7 @@ fn network_error(error: &reqwest::Error) -> Error {
 impl Graph {
     /// `base` is Graph's address ([`GRAPH`]); tests point it at a local stand-in.
     pub fn new(base: &str, token: Secret) -> Result<Self> {
-        let provider = Arc::new(rustls::crypto::ring::default_provider());
+        let provider = Arc::new(rustls::crypto::aws_lc_rs::default_provider());
         let tls = ClientConfig::builder_with_provider(provider)
             .with_safe_default_protocol_versions()
             .and_then(BuilderVerifierExt::with_platform_verifier)

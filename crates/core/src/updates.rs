@@ -39,7 +39,7 @@ struct Release {
 /// The newest published release, if it is newer than this build.
 pub async fn check() -> Result<Option<Update>> {
     let failed = |error: reqwest::Error| Error::ConnectionFailed(std::io::Error::other(error));
-    let provider = Arc::new(rustls::crypto::ring::default_provider());
+    let provider = Arc::new(rustls::crypto::aws_lc_rs::default_provider());
     let tls = ClientConfig::builder_with_provider(provider)
         .with_safe_default_protocol_versions()
         .and_then(BuilderVerifierExt::with_platform_verifier)

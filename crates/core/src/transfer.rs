@@ -5,10 +5,10 @@
 
 use std::collections::HashMap;
 
+use aws_lc_rs::aead::{AES_256_GCM, Aad, LessSafeKey, NONCE_LEN, Nonce, UnboundKey};
+use aws_lc_rs::rand::{SecureRandom, SystemRandom};
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
-use ring::aead::{AES_256_GCM, Aad, LessSafeKey, NONCE_LEN, Nonce, UnboundKey};
-use ring::rand::{SecureRandom, SystemRandom};
 use rusqlite::{Connection, params};
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
@@ -389,6 +389,22 @@ mod tests {
             },
         )
         .unwrap()
+    }
+
+    #[test]
+    fn files_sealed_with_ring_still_open() {
+        // Sealed by 0.9.1, which used ring for AES-GCM: files exported then must stay readable.
+        let sealed = Sealed {
+            salt: "B92U3jDRNQdfiKL6bgE8FA==".into(),
+            nonce: "U6934yAfUugaE8lq".into(),
+            data: "72WJeYJ9icHUwTpYzVcnzIiT3KLAzg==".into(),
+        };
+        let plain = open(&sealed, &Secret::new("Korrekt Pferd Batterie")).unwrap();
+        assert_eq!(plain, b"geheim");
+        assert!(matches!(
+            open(&sealed, &Secret::new("falsch")),
+            Err(Error::WrongPassphrase)
+        ));
     }
 
     #[test]
