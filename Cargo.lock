@@ -1302,7 +1302,7 @@ checksum = "0e9c71c2167ca323c882b99918929403426e2373ea17242ff5653e0d5e1058be"
 
 [[package]]
 name = "elevant-mail"
-version = "0.9.1"
+version = "0.10.0"
 dependencies = [
  "dirs 6.0.0",
  "elevant-mail-core",
@@ -1324,7 +1324,7 @@ dependencies = [
 
 [[package]]
 name = "elevant-mail-core"
-version = "0.9.1"
+version = "0.10.0"
 dependencies = [
  "ammonia",
  "argon2",
@@ -1363,7 +1363,7 @@ dependencies = [
 
 [[package]]
 name = "elevant-mail-mcp"
-version = "0.9.1"
+version = "0.10.0"
 dependencies = [
  "elevant-mail-core",
  "rusqlite",

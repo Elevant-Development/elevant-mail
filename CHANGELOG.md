@@ -3,7 +3,9 @@
 What changed in each version of Elevant Mail. The release workflow takes a version's section as
 the text of its GitHub release, so every version gets its entry before it is tagged.
 
-## Unreleased
+## 0.10.0 – 2026-12-17
+
+Elevant Mail 0.10 comes to macOS, talks to servers with post-quantum key exchange where they offer it, and closes ten flaws in libraries it uses, five of them in sending mail.
 
 ### New
 
