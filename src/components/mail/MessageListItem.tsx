@@ -55,9 +55,9 @@ export function MessageListItem({
       aria-current={selected || undefined}
       className={cn(
         "relative flex w-full rounded-xl border border-transparent bg-row px-3 text-left",
-        "transition-colors select-none hover:bg-row-hover focus-visible:-outline-offset-2",
+        "transition-colors select-none group-hover/row:bg-row-hover focus-visible:-outline-offset-2",
         compact ? "items-center gap-2.5 py-2" : "gap-3 py-3",
-        selected && "border-selection-border bg-selection hover:bg-selection",
+        selected && "border-selection-border bg-selection group-hover/row:bg-selection",
       )}
     >
       {accountColor && (

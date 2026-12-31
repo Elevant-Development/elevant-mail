@@ -22,8 +22,8 @@ contacts beside it.
 
 ## Features
 
-- **Several accounts** with a unified inbox (you choose which accounts it brings together), a
-  color per account and a collapsible folder tree
+- **Several accounts** with a unified inbox (you choose which accounts it brings together), all
+  their drafts and sent mail together below it, a color per account and a collapsible folder tree
 - **Works with** self-hosted mail servers, Gmail, Microsoft 365, Outlook.com, web.de, GMX and any
   other IMAP provider. Server settings are suggested from your address.
 - **Sign in with Microsoft** for Microsoft 365 and Outlook.com, no password stored
@@ -35,13 +35,14 @@ contacts beside it.
 - **Attachments** with the paperclip or by dragging files onto the mail; forwarding takes the
   original's files along
 - **Signatures** per account, written in the app or pasted as HTML with logo and table; you
-  choose which mail gets one by itself and whether it goes above or below the quote, and a button
-  in the composer adds it where it is missing
+  choose which mail gets one by itself and whether it goes above or below the quote. While
+  writing you can change it for just this mail, swap it for another account's, move or remove it.
 - **New mail right away** (IMAP IDLE) with a desktop notification, with or without sender and
   subject
 - **Conversations:** replies sit with the mail they answer, your own replies from Sent included.
   Prefer single messages? Switch it off in the appearance.
-- **Archive, delete and move** one mail or many at once, with ten seconds to undo
+- **Archive, delete and move** one mail or many at once, with ten seconds to undo; with the mouse
+  on a mail in the list, also without opening it
 - **Fast search** across all accounts and folders, right on your computer, with filters like
   `from:lena` or `is:unread` (see [Searching](#searching)). On request it also searches your mail
   servers, for older mail.
@@ -73,8 +74,8 @@ contacts beside it.
   choose, encrypted with a passphrase
 - **Keyboard control** for the whole mail view (see [Keyboard shortcuts](#keyboard-shortcuts))
 - **Dark and light mode,** six accent colors, two densities, several bundled fonts
-- **Readable newsletters in dark mode:** designed mail sits on a light page, simple mail follows
-  the dark theme, and you can switch per mail
+- **Dark mail in dark mode:** newsletters turn dark too while their pictures keep their colors.
+  Switch a single mail to its light original, or all of them in the settings.
 - **English and German.** The app follows your system language; more languages are welcome.
 
 ![The calendar's week view with the calendars of two accounts](docs/screenshots/calendar.jpg)
@@ -169,7 +170,8 @@ settings, password, how far back mail stays on your computer and, under **Sendin
 your mail goes out under, the signature and the outgoing server (suggested from the incoming
 one); notifications; and under
 **Reading** which accounts the unified inbox brings together, which inbox opens at start, when an
-opened mail counts as read and whose images always load.
+opened mail counts as read, whether designed mail is dark in dark mode and whose images always
+load.
 
 ## AI agents (MCP)
 

@@ -16,6 +16,20 @@ use crate::query::SearchQuery;
 
 /// Mailbox id that shows the inboxes of all accounts together (same value as in the frontend).
 pub const UNIFIED_INBOX: &str = "unified-inbox";
+/// The drafts folders of the same accounts together.
+pub const UNIFIED_DRAFTS: &str = "unified-drafts";
+/// Their sent folders together.
+pub const UNIFIED_SENT: &str = "unified-sent";
+
+/// The role of the folders a unified mailbox brings together; none for a folder's id.
+fn unified_role(mailbox_id: &str) -> Option<&'static str> {
+    match mailbox_id {
+        UNIFIED_INBOX => Some("inbox"),
+        UNIFIED_DRAFTS => Some("drafts"),
+        UNIFIED_SENT => Some("sent"),
+        _ => None,
+    }
+}
 
 /// Rows per page of the list. The next page loads while scrolling towards the end, so a folder
 /// of 50,000 mails opens as fast as one of 50.
@@ -230,8 +244,9 @@ fn rows_sql(threads: bool, filters: &[ListFilter], after: bool) -> String {
     )
 }
 
-/// A page of the conversations of a folder, or of the unified inbox ([`UNIFIED_INBOX`]: the
-/// inboxes of the accounts in it), newest first. A row is a conversation's newest message in the
+/// A page of the conversations of a folder, or of a unified mailbox ([`UNIFIED_INBOX`],
+/// [`UNIFIED_DRAFTS`], [`UNIFIED_SENT`]: those folders of the accounts in the unified inbox),
+/// newest first. A row is a conversation's newest message in the
 /// folder; the page brings along the rest of each conversation, however old.
 pub fn list_messages(
     conn: &Connection,
@@ -244,17 +259,17 @@ pub fn list_messages(
         keep,
         after,
     } = options;
-    let folders: Vec<String> = if mailbox_id == UNIFIED_INBOX {
+    let folders: Vec<String> = if let Some(role) = unified_role(mailbox_id) {
         conn.prepare_cached(
             "SELECT f.id FROM folders f JOIN accounts a ON a.id = f.account_id
-             WHERE f.role = 'inbox' AND a.in_unified_inbox = 1",
+             WHERE f.role = ?1 AND a.in_unified_inbox = 1",
         )?
-        .query_map([], |row| row.get(0))?
+        .query_map([role], |row| row.get(0))?
         .collect::<rusqlite::Result<_>>()?
     } else {
         vec![mailbox_id.to_owned()]
     };
-    // Each folder along its own index; the unified inbox merges them.
+    // Each folder along its own index; a unified mailbox merges them.
     let sql = rows_sql(threads, filters, after.is_some());
     let mut heads: Vec<(Member, u32)> = Vec::new();
     for folder_id in folders {
@@ -850,6 +865,56 @@ mod tests {
 
         // The unified inbox leaves out sent mail.
         assert_eq!(rows(&conn, UNIFIED_INBOX, true).len(), 2);
+    }
+
+    #[test]
+    fn unified_drafts_and_sent_bring_together_the_accounts_in_the_unified_inbox() {
+        let db = Database::open_in_memory().unwrap();
+        let conn = db.conn();
+        for account in ["one", "two"] {
+            conn.execute(
+                "INSERT INTO accounts (id, display_name, email_address, auth_method, imap_host,
+                   imap_port, imap_security, imap_username, created_at)
+                 VALUES (?1, ?1, ?1 || '@example.org', 'password', 'imap.example.org', 993, 'tls',
+                   ?1, 0)",
+                [account],
+            )
+            .unwrap();
+            for role in ["inbox", "drafts", "sent"] {
+                let folder = format!("{account}-{role}");
+                conn.execute(
+                    "INSERT INTO folders (id, account_id, name, path, role)
+                     VALUES (?1, ?2, ?3, ?3, ?3)",
+                    params![folder, account, role],
+                )
+                .unwrap();
+                conn.execute(
+                    "INSERT INTO messages (id, account_id, folder_id, uid, subject, from_name,
+                       from_address, date_sent, fetched_at)
+                     VALUES (?1 || '-mail', ?2, ?1, 1, 'Hi', 'Alex', 'alex@example.org', ?3, 0)",
+                    params![folder, account, if account == "one" { 1000 } else { 2000 }],
+                )
+                .unwrap();
+            }
+        }
+        let listed = |mailbox: &str| -> Vec<String> {
+            list_messages(&conn, mailbox, ListOptions::default())
+                .unwrap()
+                .rows
+                .into_iter()
+                .map(|row| row.latest.id)
+                .collect()
+        };
+
+        assert_eq!(
+            listed(UNIFIED_DRAFTS),
+            ["two-drafts-mail", "one-drafts-mail"]
+        );
+        assert_eq!(listed(UNIFIED_SENT), ["two-sent-mail", "one-sent-mail"]);
+
+        crate::accounts::set_in_unified_inbox(&conn, "two", false).unwrap();
+        assert_eq!(listed(UNIFIED_DRAFTS), ["one-drafts-mail"]);
+        assert_eq!(listed(UNIFIED_SENT), ["one-sent-mail"]);
     }
 
     #[test]

@@ -114,6 +114,9 @@ export type { SyncStage } from "./bindings/SyncStage";
 
 /** Mailbox id that shows the inboxes of all accounts together (same value in Rust). */
 export const UNIFIED_INBOX = "unified-inbox";
+/** The drafts and the sent folders of the same accounts together (same values in Rust). */
+export const UNIFIED_DRAFTS = "unified-drafts";
+export const UNIFIED_SENT = "unified-sent";
 
 /** How long a move can be undone before it goes to the server (`UNDO_WINDOW_MS` in Rust). */
 export const UNDO_WINDOW_MS = 10_000;
@@ -250,8 +253,8 @@ export interface Backend {
   signInAgain(accountId: string): Promise<void>;
   listFolders(): Promise<Folder[]>;
   /**
-   * A page of the list. `mailboxId` is a folder id or {@link UNIFIED_INBOX}. Newest first; with
-   * `threads` one row per conversation, otherwise per message. `filters` narrow it (a
+   * A page of the list. `mailboxId` is a folder id or a unified mailbox ({@link UNIFIED_INBOX},
+   * {@link UNIFIED_DRAFTS}, {@link UNIFIED_SENT}). Newest first; with `threads` one row per conversation, otherwise per message. `filters` narrow it (a
    * conversation matches while one of its messages does), except for the rows to `keep`.
    * `after`: the previous page's `next`.
    */

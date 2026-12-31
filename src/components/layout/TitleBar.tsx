@@ -1,13 +1,14 @@
 import { isTauri } from "@tauri-apps/api/core";
 
 import { ElevantMark } from "@/components/common/ElevantMark";
+import { GitHubMark } from "@/components/common/GitHubMark";
 import { Icon } from "@/components/common/Icon";
 import { IconButton } from "@/components/common/IconButton";
 import { SearchInput } from "@/components/common/SearchInput";
 import { UpdateNotice } from "@/components/updates/UpdateNotice";
 import { t } from "@/lib/i18n";
 import { isMac } from "@/lib/platform";
-import { usesMockData } from "@/lib/tauri";
+import { api, usesMockData } from "@/lib/tauri";
 import { cn } from "@/lib/utils";
 import { useCalendarStore } from "@/stores/calendar";
 import { useUiStore } from "@/stores/ui";
@@ -15,6 +16,8 @@ import { useUiStore } from "@/stores/ui";
 import { AppearanceMenu } from "./AppearanceMenu";
 import { listWidth, navWidth } from "./columns";
 import { WindowControls } from "./WindowControls";
+
+const REPOSITORY = "https://github.com/Elevant-Development/elevant-mail";
 
 interface TitleBarProps {
   /** Wide layout shows the app name above the sidebar, narrow layout a sidebar toggle. */
@@ -74,6 +77,11 @@ export function TitleBar({ isWide }: TitleBarProps) {
           </span>
         )}
         <UpdateNotice />
+        <IconButton
+          label={t("titlebar.github")}
+          icon={<GitHubMark />}
+          onClick={() => void api.openLink(REPOSITORY)}
+        />
         <AppearanceMenu />
         <IconButton
           label={t("titlebar.settings")}

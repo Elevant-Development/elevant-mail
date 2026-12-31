@@ -70,6 +70,8 @@ interface UiState {
   startAccountId: string | null;
   /** How long an opened mail stays open before it counts as read, in ms; null: never by itself. */
   markReadDelay: number | null;
+  /** In dark mode designed mail shows dark too, with its colours inverted; off, on a light page. */
+  darkMail: boolean;
   /** The list shows conversations; off, every message is a row. */
   threads: boolean;
   /** Widths the user dragged the sidebar and the list to, in px; null: the default. */
@@ -130,6 +132,7 @@ interface UiState {
   explainBackground: () => void;
   setStartAccount: (accountId: string | null) => void;
   setMarkReadDelay: (delay: number | null) => void;
+  setDarkMail: (on: boolean) => void;
   setColumnWidth: (column: keyof ColumnWidths, width: number | null) => void;
   setThreads: (on: boolean) => void;
   selectMailbox: (mailboxId: string) => void;
@@ -194,6 +197,7 @@ export const useUiStore = create<UiState>()(
       backgroundExplained: false,
       startAccountId: null,
       markReadDelay: 1000,
+      darkMail: true,
       threads: true,
       columnWidths: { sidebar: null, list: null },
       selectedMailboxId: UNIFIED_INBOX,
@@ -230,6 +234,7 @@ export const useUiStore = create<UiState>()(
       explainBackground: () => set({ backgroundExplained: true }),
       setStartAccount: (startAccountId) => set({ startAccountId }),
       setMarkReadDelay: (markReadDelay) => set({ markReadDelay }),
+      setDarkMail: (darkMail) => set({ darkMail }),
       setColumnWidth: (column, width) =>
         set((state) => ({ columnWidths: { ...state.columnWidths, [column]: width } })),
       setThreads: (threads) => set({ threads }),
@@ -395,6 +400,7 @@ export const useUiStore = create<UiState>()(
         backgroundExplained: state.backgroundExplained,
         startAccountId: state.startAccountId,
         markReadDelay: state.markReadDelay,
+        darkMail: state.darkMail,
         threads: state.threads,
         columnWidths: state.columnWidths,
         collapsed: state.collapsed,

@@ -282,7 +282,7 @@ checks that they are current.
 | App         | `app_status` (version, schema version, keyring available)                                                                                 |
 | Accounts    | `detect_settings` (presets, MX record), `add_account` (checks the login before saving), `add_microsoft_account`, `cancel_sign_in`, `list_accounts`, `get_account_settings`, `update_account` (name, colour), `set_keep_days`, `set_in_unified_inbox`, `set_sender_name`, `set_signature`, `set_signature_use`, `change_login` (server settings, password; checks the login first), `change_smtp` (outgoing server, its own password; checks the login first), `sign_in_again` (Microsoft), `remove_account` |
 | Folders     | `list_folders`                                                                                                                            |
-| Mail        | `list_messages` (a page of a folder or the unified inbox; with `threads` one row per conversation, `filters` from the filter bar, `after` for the next page), `get_conversation` (what the reader shows for a row), `get_message` (with `remote_images` to allow a mail's external images; they also show for senders in `image_senders`), `load_message_body`, `search_messages`, `list_image_senders`, `allow_images_from`, `forbid_images_from` |
+| Mail        | `list_messages` (a page of a folder or a unified mailbox; with `threads` one row per conversation, `filters` from the filter bar, `after` for the next page), `get_conversation` (what the reader shows for a row), `get_message` (with `remote_images` to allow a mail's external images; they also show for senders in `image_senders`), `load_message_body`, `search_messages`, `list_image_senders`, `allow_images_from`, `forbid_images_from` |
 | Flags       | `set_read`, `set_flagged`, `push_actions`                                                                                                 |
 | Moving      | `move_messages`, `archive_messages` (makes an archive folder where there is none), `delete_messages` (to the trash, from there for good), `undo_moves` |
 | Writing     | `send_message` (returns once the SMTP server took it; filing in Sent and removing the draft follow, then `cache-changed`), `save_draft`, `list_drafts`, `upload_draft`, `discard_draft`, `open_draft` (from the drafts folder), `pick_attachments`, `attach_dropped`, `detach_attachment`, `list_attachments`, `forward_attachments`, `suggest_addresses` |
@@ -329,8 +329,8 @@ messages plus the replies from "Sent", newest first.
 
 `list_messages` returns a page of 300 rows and where the next one starts (`next`: date, UID and
 id of the last row's newest message); the list loads it while scrolling towards the end. Each
-folder is read along an index in list order (`idx_messages_folder_list`), the unified inbox
-merges its inboxes; a row is a conversation's newest message in the folder, which brings along
+folder is read along an index in list order (`idx_messages_folder_list`), a unified mailbox
+merges its folders; a row is a conversation's newest message in the folder, which brings along
 the rest of it, however old. The filter bar's filters (`unread`, `flagged`, `attachment`) run in
 the database and match a conversation while one of its messages does; the selected rows come
 along as `keep`, so an unread mail does not vanish while it is open. Measured with 50,000
@@ -431,7 +431,10 @@ Decisions:
   field is aligned with the message list. App icon: the mark in white on teal.
 - **Title bar:** a custom one instead of the system's. The window is frameless, the title bar is
   the drag area (double click maximizes), with own buttons to minimize, maximize and close.
-- **Account colour:** a narrow stripe on the card's left edge in the unified inbox.
+- **Account colour:** a narrow stripe on the card's left edge in the unified mailboxes.
+- **Unified mailboxes:** "All inboxes" opens and closes like a folder; below it are all drafts and
+  all sent mail (`unified-drafts`, `unified-sent`) of the same accounts. Opening one syncs those
+  folders.
 - **Folder tree:** folders as a tree by their path; accounts and folders collapse (remembered).
   Special folders always sit on top, even where the server nests them (Gmail's `[Gmail]/…`);
   groups without mail of their own start collapsed. A role belongs to one folder only, SPECIAL-USE
@@ -448,11 +451,15 @@ Decisions:
   (`r`, `a`, `f`). Opening another mail puts the draft aside; its conversation then offers
   "Continue writing". Recipients as chips with suggestions from the cache, Cc/Bcc on request, a
   plain toolbar (bold, italic, underline, lists, quote, link), `Ctrl+Enter` sends.
-- **HTML mail in dark mode:** hybrid. Simple mail without its own design follows dark mode (the
-  app's colours and reading font); designed mail (own background or text colours) sits on a light
-  page. Switchable per mail: simple mail onto the light page, designed mail into a dark view with
-  inverted colours where images keep theirs. Wide newsletters shrink to the column width (down to
-  60 %).
+- **HTML mail in dark mode:** all dark by default. Simple mail without its own design takes the
+  app's colours and reading font; designed mail (own background or text colours) is shown with
+  inverted colours, white becoming the reader's own dark grey, and images keep theirs. A mail's own
+  `prefers-color-scheme: dark` rules are switched off, since the inversion would turn them light
+  again. Switchable per mail onto the light page, and in Settings → Reading for all designed mail
+  (`components/mail/mail-look.ts`). Wide newsletters shrink to the column width (down to 60 %).
+- **Actions in the list:** with the mouse on a row, buttons over its date mark it read, star,
+  archive and delete it without opening it; the right-click menu has the rest. They are out of the
+  Tab order, the keyboard has `u`, `s`, `e` and `Delete`.
 
 ## UX rules
 
@@ -511,8 +518,8 @@ can consent without an admin. Paging beyond 5,000 cached messages per folder cam
   the arrow keys move within; F6 jumps between the parts; dialogs give the focus back
 - Settings → Reading — done: which accounts the unified inbox brings together (all by default;
   with some left out it is called "Inboxes"), which inbox opens at start (the unified one or one
-  account's; from phase 4 also the default sender), the mark-as-read delay, the senders whose
-  images always load. Theme and density are in the appearance.
+  account's; from phase 4 also the default sender), the mark-as-read delay, whether designed mail
+  is dark in dark mode, the senders whose images always load. Theme and density are in the appearance.
 - Conversations, switchable, on by default — done. Grouped by Message-ID headers, replies
   without them by subject; per folder, with the user's own replies from "Sent".
 
@@ -537,12 +544,15 @@ can consent without an admin. Paging beyond 5,000 cached messages per folder cam
   (`<div data-signature>`) that switching the sending account swaps; removed from a mail, it stays
   out. Per account the settings choose which mail gets it by itself (new mail, replies, forwards,
   drafts agents write over MCP: below their text) and whether replies and forwards have it below
-  the quote instead (`SignatureUse`, `set_signature_use`). "Insert signature" in the composer's
-  toolbar adds it where it is missing: below the line with the cursor, or, without one placed,
-  below the text above the quote; one there already moves. No automatic "-- " line. A signature can also be pasted as HTML (logo, table, colours):
+  the quote instead (`SignatureUse`, `set_signature_use`). "Signature" in the composer's
+  toolbar is a menu: it adds the signature of any account where one is missing (below the line with
+  the cursor, or, without one placed, below the text above the quote), puts it in place of the one
+  there, moves it to the cursor, takes it out of this mail, or opens the account's settings. No
+  automatic "-- " line. A signature can also be pasted as HTML (logo, table, colours):
   the backend cleans it when saving (`clean_signature`: no scripts, event handlers, forms or style
   sheets), the settings preview shows only the cleaned version, and the composer keeps it whole
-  as one block it does not open. Logos from the web reach recipients; the app's CSP keeps them
+  as one block. Its text can be changed for the mail at hand (an editable area of its own, pasting
+  as plain text); in dark mode it is shown inverted, like designed mail. Logos from the web reach recipients; the app's CSP keeps them
   from loading in the app.
 - Sending attachments — done. The paperclip opens the system's file dialog (from Rust), and
   files dropped onto the window attach too: the backend keeps the paths of the last drop and

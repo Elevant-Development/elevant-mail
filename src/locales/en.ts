@@ -6,6 +6,7 @@ export const en: Record<MessageKey, string> = {
 
   "titlebar.toggleSidebar": "Sidebar",
   "titlebar.settings": "Settings",
+  "titlebar.github": "Elevant Mail on GitHub",
 
   "dialog.close": "Close",
 
@@ -82,7 +83,7 @@ export const en: Record<MessageKey, string> = {
   "settings.reading": "Reading",
   "settings.reading.unified": "In the unified inbox",
   "settings.reading.unifiedHint":
-    "These accounts come together in “All inboxes”. Unticked, an account keeps only its own inbox in the sidebar.",
+    "These accounts come together in “All inboxes”. Unticked, an account keeps only its own inbox in the sidebar. The same goes for “All drafts” and “All sent”.",
   "settings.reading.start": "Open at start",
   "settings.reading.markRead": "Mark as read",
   "settings.reading.markRead.now": "At once",
@@ -91,6 +92,11 @@ export const en: Record<MessageKey, string> = {
   "settings.reading.markRead.never": "Never",
   "settings.reading.markReadHint":
     "How long a mail has to be open before it counts as read. With a short pause, moving through the list with j and k does not mark everything. With “Never” only u or the button does.",
+  "settings.reading.darkMail": "Designed mail in dark mode",
+  "settings.reading.darkMail.dark": "Dark",
+  "settings.reading.darkMail.light": "Light, as sent",
+  "settings.reading.darkMailHint":
+    "Newsletters and other mail with a design of its own. Dark inverts its colours, pictures keep theirs. Where a mail does not look right, the button next to the date switches it.",
   "settings.reading.images": "Always load images from",
   "settings.reading.imagesEmpty": "Nobody yet. In a mail with blocked images, use “Always from …”.",
   "settings.reading.imagesHint":
@@ -231,6 +237,9 @@ export const en: Record<MessageKey, string> = {
 
   "sidebar.unifiedInbox": "All inboxes",
   "sidebar.someInboxes": "Inboxes",
+  "sidebar.unified.drafts": "All drafts",
+  "sidebar.unified.sent": "All sent",
+  "sidebar.allAccounts": "All accounts",
   "sidebar.addAccount": "Add account",
 
   "folder.inbox": "Inbox",
@@ -599,10 +608,15 @@ export const en: Record<MessageKey, string> = {
   "settings.account.signaturePlacement.above": "Above the quote",
   "settings.account.signaturePlacement.below": "Below the quote",
   "settings.account.signatureUseHint":
-    "Where it is missing, “Insert signature” in the bar above the text adds it: below the line with the cursor.",
-  "compose.insertSignature": "Insert signature",
-  "compose.noSignature": "This account has no signature yet.",
-  "compose.noSignatureAction": "Set one up in the account's settings under “Signature”.",
+    "While writing, “Signature” in the bar above the text adds it where it is missing, and swaps or removes it.",
+  "compose.signature": "Signature",
+  "compose.signature.insert": "Insert signature",
+  "compose.signature.replace": "Replace with the signature of",
+  "compose.signature.move": "Move to the cursor",
+  "compose.signature.remove": "Remove from this mail",
+  "compose.signature.edit": "Edit the account's signature",
+  "compose.signature.create": "Set up a signature for this account",
+  "compose.signature.editHere": "Click to change the signature in this mail only",
   "settings.account.signatureEditor": "Write",
   "settings.account.signaturePaste": "Paste HTML",
   "settings.account.signaturePastePlaceholder": "<table>…</table>",

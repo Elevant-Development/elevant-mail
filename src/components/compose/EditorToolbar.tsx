@@ -8,7 +8,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { t } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
-export function ToolButton({
+function ToolButton({
   label,
   icon,
   active = false,

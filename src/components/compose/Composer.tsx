@@ -1,4 +1,4 @@
-import { EditorContent, useEditor } from "@tiptap/react";
+import { type Editor, EditorContent, useEditor } from "@tiptap/react";
 import { Placeholder } from "@tiptap/extensions";
 import StarterKit from "@tiptap/starter-kit";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -19,13 +19,29 @@ import { type Draft, useUiStore } from "@/stores/ui";
 import { useUndoStore } from "@/stores/undo";
 
 import { AddressField } from "./AddressField";
-import { EditorToolbar, ToolButton } from "./EditorToolbar";
-import { HtmlSignature, Signature } from "./signature";
+import { EditorToolbar } from "./EditorToolbar";
+import {
+  HtmlSignature,
+  isSignature,
+  leaveSignature,
+  Signature,
+  signatureRanges,
+} from "./signature";
+import { SignatureMenu } from "./SignatureMenu";
 
 interface ComposerProps {
   className?: string;
   /** Narrow windows: back to the list; the draft stays. */
   onBack?: () => void;
+}
+
+/** A signature at a position or in place of a range; the cursor stays in the text. */
+function placeSignature(editor: Editor, at: number | { from: number; to: number }, block: string) {
+  editor
+    .chain()
+    .insertContentAt(at, block, { updateSelection: false })
+    .command(leaveSignature)
+    .run();
 }
 
 /** The draft the reader column shows; nothing while none is open. */
@@ -155,89 +171,96 @@ function DraftEditor({ draft, className, onBack }: ComposerProps & { draft: Draf
     }
   };
 
+  const accountSettings = (accountId: string) =>
+    queryClient.fetchQuery({
+      queryKey: ["account-settings", accountId],
+      queryFn: () => api.getAccountSettings(accountId),
+    });
+
   /** Another sending account brings its signature in place of the one there. */
   const switchAccount = async (accountId: string) => {
     update({ accountId });
     if (!editor) return;
-    const { signature, signatureHtml } = await queryClient.fetchQuery({
-      queryKey: ["account-settings", accountId],
-      queryFn: () => api.getAccountSettings(accountId),
-    });
-    let range: { from: number; to: number } | null = null;
-    editor.state.doc.descendants((node, pos) => {
-      if (range) return false;
-      if (node.type.name !== "signature" && node.type.name !== "htmlSignature") return true;
-      range = { from: pos, to: pos + node.nodeSize };
-      return false;
-    });
+    const { signature, signatureHtml } = await accountSettings(accountId);
+    const [range] = signatureRanges(editor);
     // Removed from this mail: it stays out.
     if (!range) return;
     const block = signatureBlock(signature, signatureHtml);
-    if (block) editor.chain().insertContentAt(range, block).run();
+    if (block) placeSignature(editor, range, block);
     else editor.chain().deleteRange(range).run();
   };
 
   /**
-   * The account's signature into this mail, also where its settings leave it out: below the
-   * line with the cursor, or where the user did not place one, below the text written above the
-   * quote. One there already moves (and is brought up to date).
+   * Where a signature goes, as a position in the document: below the line with the cursor, or
+   * where the user did not place one, below the text written above the quote.
    */
-  const insertSignature = async () => {
-    if (!editor) return;
-    const accountId = useUiStore.getState().drafts[draft.key]?.accountId ?? draft.accountId;
-    const { signature, signatureHtml, signatureUse } = await queryClient.fetchQuery({
-      queryKey: ["account-settings", accountId],
-      queryFn: () => api.getAccountSettings(accountId),
-    });
-    const block = signatureBlock(signature, signatureHtml);
-    if (!block) {
-      setError({
-        message: t("compose.noSignature"),
-        action: t("compose.noSignatureAction"),
-        kind: null,
-      });
-      return;
-    }
-    setError(null);
-
+  const signaturePosition = (editor: Editor, belowQuote: boolean) => {
     const { doc, selection } = editor.state;
-    const isSignature = (name: string) => name === "signature" || name === "htmlSignature";
     const blocks: BlockInfo[] = [];
     const starts: number[] = [];
     doc.forEach((node, offset, index) => {
       const next = index + 1 < doc.childCount ? doc.child(index + 1) : null;
       const text = node.textContent.trim();
+      const signature = isSignature(node.type.name);
       starts.push(offset);
       blocks.push({
-        signature: isSignature(node.type.name),
-        empty: !isSignature(node.type.name) && text === "",
+        signature,
+        empty: !signature && text === "",
         quote:
           node.type.name === "blockquote" ||
           (next?.type.name === "blockquote" && text.endsWith(":")) ||
           text.startsWith(t("compose.forwarded")),
       });
     });
-    const at = (index: number) => starts[index] ?? doc.content.size;
+    const index = placed.current
+      ? selection.$from.index(0) + 1
+      : signatureIndex(blocks, belowQuote);
+    return starts[index] ?? doc.content.size;
+  };
 
-    // Before which top-level block it goes: below the cursor's, in place of a signature there.
-    const cursor = selection.$from.index(0);
-    const atCursor = blocks[cursor]?.signature ? cursor : cursor + 1;
-    const target = placed.current ? atCursor : signatureIndex(blocks, signatureUse.belowQuote);
-    const existing = blocks.findIndex((b) => b.signature);
-    if (existing < 0) {
-      editor.chain().insertContentAt(at(target), block).run();
-      return;
-    }
-    const from = at(existing);
-    const to = from + doc.child(existing).nodeSize;
-    // Right there already: brought up to date in place.
-    if (target === existing || target === existing + 1) {
-      editor.chain().insertContentAt({ from, to }, block).run();
-      return;
-    }
-    // Moved: what follows the removed block moves up by its size.
-    const position = target > existing ? at(target) - (to - from) : at(target);
-    editor.chain().deleteRange({ from, to }).insertContentAt(position, block).run();
+  /**
+   * An account's signature into this mail, also where the settings leave it out: in place of the
+   * one there, or at `signaturePosition`.
+   */
+  const insertSignature = async (accountId: string) => {
+    if (!editor) return;
+    const { signature, signatureHtml, signatureUse } = await accountSettings(accountId);
+    const block = signatureBlock(signature, signatureHtml);
+    if (!block) return;
+    const [existing] = signatureRanges(editor);
+    const at = existing ?? signaturePosition(editor, signatureUse.belowQuote);
+    placeSignature(editor, at, block);
+  };
+
+  /** The signature as it is in this mail, changes included, to below the cursor's line. */
+  const moveSignature = async () => {
+    if (!editor) return;
+    const { signatureUse } = await accountSettings(
+      useUiStore.getState().drafts[draft.key]?.accountId ?? draft.accountId,
+    );
+    const [range] = signatureRanges(editor);
+    const node = range && editor.state.doc.nodeAt(range.from);
+    if (!range || !node) return;
+    const target = signaturePosition(editor, signatureUse.belowQuote);
+    // Right there already.
+    if (target >= range.from && target <= range.to) return;
+    editor
+      .chain()
+      .command(({ tr }) => {
+        tr.delete(range.from, range.to);
+        tr.insert(tr.mapping.map(target), node);
+        return true;
+      })
+      .command(leaveSignature)
+      .run();
+  };
+
+  const removeSignature = () => {
+    if (!editor) return;
+    // From the last one up, so the positions of the others stay right.
+    const chain = editor.chain();
+    for (const range of signatureRanges(editor).reverse()) chain.deleteRange(range);
+    chain.run();
   };
 
   const onKeyDown = (event: KeyboardEvent) => {
@@ -349,10 +372,13 @@ function DraftEditor({ draft, className, onBack }: ComposerProps & { draft: Draf
 
       {editor && (
         <EditorToolbar editor={editor}>
-          <ToolButton
-            label={t("compose.insertSignature")}
-            icon="signature"
-            onClick={() => void insertSignature()}
+          <SignatureMenu
+            editor={editor}
+            accounts={accounts}
+            accountId={draft.accountId}
+            onInsert={(accountId) => void insertSignature(accountId)}
+            onMove={() => void moveSignature()}
+            onRemove={removeSignature}
           />
         </EditorToolbar>
       )}

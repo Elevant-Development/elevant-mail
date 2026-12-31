@@ -6,12 +6,7 @@ import { api, ASSET_SOURCES } from "@/lib/tauri";
 import { cn } from "@/lib/utils";
 import { useUiStore } from "@/stores/ui";
 
-/**
- * - `adapted`: the app's colours and font, for mail without its own design.
- * - `paper`: a light page with the mail's own colours, how designed mail is meant to look.
- * - `inverted`: the light page with colours inverted (images kept), a dark view of designed mail.
- */
-export type MailLook = "adapted" | "paper" | "inverted";
+import { type MailLook, withoutDarkRules } from "./mail-look";
 
 interface SafeHtmlMailProps {
   /** Sanitized by the backend; this component never puts it into the app's own DOM. */
@@ -75,8 +70,24 @@ function fontFaces(): string {
   return rules.join("\n");
 }
 
+/** How bright the reader is behind the mail, 0 to 1. */
+function readerBrightness(): number {
+  const context = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+  if (!context) return 0.1;
+  // The canvas turns any CSS colour into RGB.
+  context.fillStyle = cssVar("--card");
+  context.fillRect(0, 0, 1, 1);
+  const [red = 0, green = 0, blue = 0] = context.getImageData(0, 0, 1, 1).data;
+  return (red + green + blue) / 3 / 255;
+}
+
+/**
+ * The dark view of a light page: white becomes the reader's own dark grey, so the page has no
+ * visible edge, and black a soft white. Hues stay.
+ */
+const invertPage = () => `invert(${(1 - readerBrightness()).toFixed(3)}) hue-rotate(180deg)`;
 /** Undoes the inversion for pictures, so photos and logos keep their colours. */
-const INVERT = "invert(1) hue-rotate(180deg)";
+const INVERT_BACK = "invert(1) hue-rotate(180deg)";
 
 function frameDocument(html: string, look: MailLook, mode: "dark" | "light"): string {
   const paper = look !== "adapted";
@@ -104,11 +115,10 @@ body {
   font-size: ${size};
   line-height: 1.6;
   color: ${colors.foreground};
-  /* Inverted, this light grey becomes the dark grey of the reader. */
-  background: ${look === "inverted" ? "#e8e8e8" : paper ? "#ffffff" : "transparent"};
+  background: ${paper ? "#ffffff" : "transparent"};
   overflow-wrap: break-word;
 }
-${look === "inverted" ? `html { filter: ${INVERT}; } img, video, picture { filter: ${INVERT}; }` : ""}
+${look === "inverted" ? `html { filter: ${invertPage()}; } img { filter: ${INVERT_BACK}; }` : ""}
 a { color: ${colors.link}; }
 img { max-width: 100%; height: auto; }
 /* Blocked external images: their alt text in a quiet box instead of a broken-image icon. */
@@ -131,7 +141,7 @@ pre { white-space: pre-wrap; }
   return `<!doctype html><html><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="${FRAME_CSP}">
 <base target="_blank">
-<style>${style}</style></head><body>${html}</body></html>`;
+<style>${style}</style></head><body>${paper ? withoutDarkRules(html) : html}</body></html>`;
 }
 
 /** The link element for an address, to read the text it shows. */
@@ -239,7 +249,8 @@ export function SafeHtmlMail({ html, look, onLink, onHoverLink, className }: Saf
         look === "inverted" && "rounded-xl",
         className,
       )}
-      style={{ height }}
+      // The frame's scheme is its document's: a differing one gets an opaque backdrop.
+      style={{ height, colorScheme: look === "adapted" ? mode : "light" }}
     />
   );
 }
