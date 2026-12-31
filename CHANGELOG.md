@@ -3,6 +3,31 @@
 What changed in each version of Elevant Mail. The release workflow takes a version's section as
 the text of its GitHub release, so every version gets its entry before it is tagged.
 
+## 0.11.0 – 2026-12-31
+
+Elevant Mail 0.11 lets you delete and archive right from the list, shows newsletters dark in dark mode, brings the drafts and sent mail of all accounts together, and closes a hole in the library that cleans HTML mail.
+
+### New
+
+- **Actions in the list.** With the mouse on a mail, buttons mark it read or unread, star, archive or delete it without opening it.
+- **All drafts and all sent mail.** "All inboxes" in the sidebar opens and closes; below it are the drafts and the sent mail of the same accounts together.
+- **Signature menu.** "Signature" above the text you write inserts a signature, swaps it for another account's, moves it to the cursor or removes it from this mail. A signature pasted as HTML can now be changed for just this mail: click into it.
+- **GitHub button** in the title bar, to the app's source code and issues.
+
+### Changed
+
+- **Dark mail in dark mode.** Newsletters and other designed mail no longer sit on a white page in dark mode: their colors are inverted, pictures keep theirs. The button next to the date switches a single mail to its light original, Settings → Reading all of them.
+
+### Fixed
+
+- Signatures with dark text, pasted as HTML, are readable while writing in dark mode.
+- After switching the sending account, the next letter typed no longer replaces a signature pasted as HTML.
+
+### Security
+
+- **HTML mail is cleaned with ammonia 4.2.9**, which fixes a way past the cleaning (RUSTSEC-2026-0716).
+- **zbus 5.19.2 and zvariant 5.15.2** fix three flaws in talking to the Linux desktop (RUSTSEC-2026-0724, -0740 and -0741): a message could cut the app off from it or use up its memory.
+
 ## 0.10.0 – 2026-12-17
 
 Elevant Mail 0.10 comes to macOS, talks to servers with post-quantum key exchange where they offer it, and closes ten flaws in libraries it uses, five of them in sending mail.
