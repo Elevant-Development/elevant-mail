@@ -6,6 +6,7 @@ export const en: Record<MessageKey, string> = {
 
   "titlebar.toggleSidebar": "Sidebar",
   "titlebar.settings": "Settings",
+  "titlebar.github": "Elevant Mail on GitHub",
 
   "dialog.close": "Close",
 

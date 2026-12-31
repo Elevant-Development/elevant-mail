@@ -4,6 +4,7 @@ export const de = {
 
   "titlebar.toggleSidebar": "Seitenleiste",
   "titlebar.settings": "Einstellungen",
+  "titlebar.github": "Elevant Mail auf GitHub",
 
   "dialog.close": "Schließen",
 
