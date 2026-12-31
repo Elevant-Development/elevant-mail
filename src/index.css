@@ -124,6 +124,26 @@
   .compose-editor div[data-signature] {
     @apply mt-1 text-foreground/75;
   }
+  /* A pasted one brings colours made for white paper, which is what it is sent on. */
+  .compose-editor div[data-signature-html] {
+    @apply rounded-md text-[#1f1f1f] outline-offset-4 hover:outline-1 hover:outline-border;
+  }
+  .compose-editor div[data-signature-html] > div {
+    @apply outline-none;
+  }
+  .compose-editor div[data-signature-html]:focus-within {
+    @apply outline-1 outline-ring;
+  }
+  .compose-editor div[data-signature-html].ProseMirror-selectednode {
+    @apply outline-2 outline-ring;
+  }
+  /* Dark mode turns them around, like designed mail in the reader; pictures keep theirs. */
+  .dark .compose-editor div[data-signature-html] > div {
+    filter: invert(0.93) hue-rotate(180deg);
+  }
+  .dark .compose-editor div[data-signature-html] img {
+    filter: invert(1) hue-rotate(180deg);
+  }
   .compose-editor a {
     @apply text-primary underline underline-offset-2;
   }

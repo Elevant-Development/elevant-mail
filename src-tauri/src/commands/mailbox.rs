@@ -15,8 +15,8 @@ pub async fn list_folders(state: State<'_, AppState>) -> Result<Vec<Folder>, Com
     Ok(mailbox::list_folders(&state.db.conn())?)
 }
 
-/// A page of the list. `mailbox_id` is a folder id or "unified-inbox"; `threads`: grouped into
-/// conversations; `filters` from the filter bar, with the rows to `keep` although they no longer
+/// A page of the list. `mailbox_id` is a folder id, "unified-inbox", "unified-drafts" or
+/// "unified-sent"; `threads`: grouped into conversations; `filters` from the filter bar, with the rows to `keep` although they no longer
 /// match; `after`: where the previous page ended.
 #[tauri::command]
 pub async fn list_messages(

@@ -28,7 +28,7 @@ import type {
 import { language, locale } from "./i18n";
 import { mockCalendar } from "./mock-calendar";
 import { contactSuggestions, mockContacts } from "./mock-contacts";
-import { UNIFIED_INBOX } from "./tauri";
+import { UNIFIED_DRAFTS, UNIFIED_INBOX, UNIFIED_SENT } from "./tauri";
 
 const MINUTE = 60 * 1000;
 const HOUR = 60 * MINUTE;
@@ -1491,11 +1491,16 @@ export const mockBackend: Backend = {
   },
   listFolders: async () => folders,
   listMessages: async (mailboxId, threads, filters, keep, after) => {
+    const unified = {
+      [UNIFIED_INBOX]: ":inbox",
+      [UNIFIED_DRAFTS]: ":drafts",
+      [UNIFIED_SENT]: ":sent",
+    }[mailboxId];
     const inMailbox = (
-      mailboxId === UNIFIED_INBOX
+      unified
         ? messages.filter(
             (m) =>
-              m.folderId.endsWith(":inbox") &&
+              m.folderId.endsWith(unified) &&
               accounts.some((a) => a.id === m.accountId && a.inUnifiedInbox),
           )
         : messages.filter((m) => m.folderId === mailboxId)

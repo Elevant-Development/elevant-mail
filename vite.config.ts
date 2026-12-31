@@ -19,7 +19,8 @@ export default defineConfig({
     port: 1420,
     strictPort: true,
     watch: {
-      ignored: ["**/src-tauri/**"],
+      // target: watching it locks the files a Rust build is writing (Windows).
+      ignored: ["**/src-tauri/**", "**/target/**"],
     },
   },
   envPrefix: ["VITE_", "TAURI_ENV_*"],

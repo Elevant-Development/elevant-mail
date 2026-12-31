@@ -2,7 +2,7 @@ import type { IconName } from "@/components/common/Icon";
 
 import { locale, t } from "./i18n";
 import type { Account, Folder, FolderRole } from "./tauri";
-import { UNIFIED_INBOX } from "./tauri";
+import { UNIFIED_DRAFTS, UNIFIED_INBOX, UNIFIED_SENT } from "./tauri";
 
 /** The icon of a special folder; other folders show a plain folder. */
 export const roleIcons: Record<FolderRole, IconName> = {
@@ -139,15 +139,39 @@ export function unifiedInboxLabel(accounts: Account[]): string {
     : t("sidebar.someInboxes");
 }
 
+const unifiedRoles: Record<string, FolderRole | undefined> = {
+  [UNIFIED_INBOX]: "inbox",
+  [UNIFIED_DRAFTS]: "drafts",
+  [UNIFIED_SENT]: "sent",
+};
+
+/** The folders a unified mailbox brings together; none for a folder's own id. */
+export function unifiedFolders(
+  mailboxId: string,
+  folders: Folder[],
+  accounts: Account[],
+): Folder[] {
+  const role = unifiedRoles[mailboxId];
+  if (!role) return [];
+  const included = new Set(accounts.filter((a) => a.inUnifiedInbox).map((a) => a.id));
+  return folders.filter((f) => f.role === role && included.has(f.accountId));
+}
+
 /** The inboxes the unified inbox shows. */
 export function unifiedInboxes(folders: Folder[], accounts: Account[]): Folder[] {
-  const included = new Set(accounts.filter((a) => a.inUnifiedInbox).map((a) => a.id));
-  return folders.filter((f) => f.role === "inbox" && included.has(f.accountId));
+  return unifiedFolders(UNIFIED_INBOX, folders, accounts);
 }
 
 /** Heading for the message list. Names the account when there is more than one. */
 export function mailboxTitle(mailboxId: string, folders: Folder[], accounts: Account[]): string {
   if (mailboxId === UNIFIED_INBOX) return unifiedInboxLabel(accounts);
+  const role = unifiedRoles[mailboxId];
+  if (role) {
+    const label = t(`folder.${role}`);
+    return accounts.every((a) => a.inUnifiedInbox)
+      ? `${label} · ${t("sidebar.allAccounts")}`
+      : label;
+  }
   const folder = folders.find((f) => f.id === mailboxId);
   if (!folder) return "";
   const label = folderLabel(folder);

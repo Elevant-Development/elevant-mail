@@ -10,9 +10,9 @@ import { useCompose } from "@/hooks/use-compose";
 import { useSyncActions } from "@/hooks/use-sync";
 import { useTreeFocus } from "@/hooks/use-tree-focus";
 import { defaultCalendar, newEvent, nextFullHour } from "@/lib/calendar";
-import { unifiedInboxes, unifiedInboxLabel } from "@/lib/folders";
+import { roleIcons, unifiedFolders, unifiedInboxes, unifiedInboxLabel } from "@/lib/folders";
 import { t } from "@/lib/i18n";
-import { type Account, UNIFIED_INBOX } from "@/lib/tauri";
+import { type Account, UNIFIED_DRAFTS, UNIFIED_INBOX, UNIFIED_SENT } from "@/lib/tauri";
 import { cn } from "@/lib/utils";
 import { useAccounts } from "@/queries/accounts";
 import { useCalendars } from "@/queries/calendar";
@@ -29,11 +29,21 @@ interface SidebarProps {
   className?: string;
 }
 
+/** Below the unified inbox: the other folders all accounts have together. */
+const unifiedBelow = [
+  { id: UNIFIED_DRAFTS, role: "drafts" },
+  { id: UNIFIED_SENT, role: "sent" },
+] as const;
+/** Remembers whether they show (`collapsed` in the UI store). */
+const UNIFIED_KEY = "unified";
+
 export function Sidebar({ className }: SidebarProps) {
   const { data: accounts = [] } = useAccounts();
   const { data: folders = [] } = useFolders();
   const selectedMailboxId = useUiStore((s) => s.selectedMailboxId);
   const selectMailbox = useUiStore((s) => s.selectMailbox);
+  const unifiedCollapsed = useUiStore((s) => s.collapsed[UNIFIED_KEY] ?? false);
+  const setCollapsed = useUiStore((s) => s.setCollapsed);
   const setAccountDialogOpen = useUiStore((s) => s.setAccountDialogOpen);
   const [accountToRemove, setAccountToRemove] = useState<Account | null>(null);
   const { syncFolder } = useSyncActions();
@@ -54,6 +64,9 @@ export function Sidebar({ className }: SidebarProps) {
     selectMailbox(mailboxId);
     const folder = folders.find((f) => f.id === mailboxId);
     if (folder && folder.role !== "inbox") void syncFolder(folder);
+    if (mailboxId === UNIFIED_DRAFTS || mailboxId === UNIFIED_SENT) {
+      for (const each of unifiedFolders(mailboxId, folders, accounts)) void syncFolder(each);
+    }
   };
 
   const unifiedUnread = unifiedInboxes(folders, accounts).reduce(
@@ -123,13 +136,29 @@ export function Sidebar({ className }: SidebarProps) {
         className="flex flex-1 flex-col gap-4 overflow-y-auto p-2"
       >
         {accounts.length > 1 && (
-          <SidebarItem
-            icon="unified"
-            label={unifiedInboxLabel(accounts)}
-            unreadCount={unifiedUnread}
-            selected={selectedMailboxId === UNIFIED_INBOX}
-            onSelect={() => selectMailbox(UNIFIED_INBOX)}
-          />
+          <div className="flex flex-col gap-px">
+            <SidebarItem
+              icon="unified"
+              label={unifiedInboxLabel(accounts)}
+              unreadCount={unifiedUnread}
+              selected={selectedMailboxId === UNIFIED_INBOX}
+              onSelect={() => selectMailbox(UNIFIED_INBOX)}
+              expanded={!unifiedCollapsed}
+              onToggle={() => setCollapsed(UNIFIED_KEY, !unifiedCollapsed)}
+            />
+            {!unifiedCollapsed &&
+              unifiedBelow.map(({ id, role }) => (
+                <SidebarItem
+                  key={id}
+                  icon={roleIcons[role]}
+                  label={t(`sidebar.unified.${role}`)}
+                  unreadCount={0}
+                  selected={selectedMailboxId === id}
+                  onSelect={() => openMailbox(id)}
+                  depth={1}
+                />
+              ))}
+          </div>
         )}
         <AccountList
           accounts={accounts}

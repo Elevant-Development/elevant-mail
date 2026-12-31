@@ -5,12 +5,14 @@ import { Icon } from "@/components/common/Icon";
 import { IconButton } from "@/components/common/IconButton";
 import { Button } from "@/components/ui/button";
 import { useMailDrag } from "@/hooks/use-mail-drag";
+import { useMessageActions } from "@/hooks/use-message-actions";
 import { useNow } from "@/hooks/use-now";
 import { useSyncActions } from "@/hooks/use-sync";
 import { isSignInError } from "@/lib/errors";
-import { mailboxTitle, unifiedInboxes } from "@/lib/folders";
+import { mailboxTitle, unifiedFolders } from "@/lib/folders";
 import { t } from "@/lib/i18n";
 import { focusListItem, MESSAGE_ATTRIBUTE } from "@/lib/keyboard";
+import { canArchive, deletesForGood } from "@/lib/moves";
 import { type Conversation, type SyncProgress, UNIFIED_INBOX } from "@/lib/tauri";
 import { cn } from "@/lib/utils";
 import { useAccounts } from "@/queries/accounts";
@@ -23,6 +25,7 @@ import { EmptyState } from "./EmptyState";
 import { ListFilters } from "./ListFilters";
 import { MessageContextMenu } from "./MessageContextMenu";
 import { MessageListItem } from "./MessageListItem";
+import { RowActions } from "./RowActions";
 import { SearchOnServer } from "./SearchOnServer";
 
 interface MessageListProps {
@@ -143,6 +146,8 @@ function MessageRows({
   useEffect(() => revealSelection(), [focusedId]);
 
   const startDrag = useMailDrag(messages);
+  const { data: folders = [] } = useFolders();
+  const { setRead, setFlagged, archive, trash } = useMessageActions();
 
   const select = (messageId: string, event: MouseEvent) => {
     if (event.shiftKey) {
@@ -179,7 +184,7 @@ function MessageRows({
                 // -1: the size is not known while more pages follow.
                 aria-setsize={hasMore ? -1 : messages.length}
                 aria-posinset={row.index + 1}
-                className="absolute inset-x-2 top-0"
+                className="group/row absolute inset-x-2 top-0"
                 style={{ transform: `translateY(${row.start}px)` }}
               >
                 <MessageListItem
@@ -192,6 +197,18 @@ function MessageRows({
                   onSelect={(event) => select(message.id, event)}
                   onPointerDown={(event) => startDrag(message.id, event)}
                 />
+                {/* Several selected: their actions are in the reader column (SelectionPanel). */}
+                {!(selectedIds.length > 1 && selected.has(message.id)) && (
+                  <RowActions
+                    message={message}
+                    archivable={canArchive(message, folders)}
+                    forGood={deletesForGood(message, folders)}
+                    onSetRead={(read) => void setRead([message.id], read)}
+                    onSetFlagged={(flagged) => void setFlagged([message.id], flagged)}
+                    onArchive={() => void archive([message.id])}
+                    onTrash={() => void trash([message.id])}
+                  />
+                )}
               </li>
             );
           })}
@@ -229,7 +246,7 @@ export function MessageList({ className }: MessageListProps) {
   const { syncAccount, syncFolder, loadOlder } = useSyncActions();
 
   const folder = folders.find((f) => f.id === mailboxId);
-  // The unified inbox spans all accounts, a folder belongs to one.
+  // A unified mailbox spans all accounts, a folder belongs to one.
   const accountIds = folder ? [folder.accountId] : accounts.map((a) => a.id);
   const progressById = useSyncStore((s) => s.progress);
   const errorsById = useSyncStore((s) => s.errors);
@@ -249,15 +266,13 @@ export function MessageList({ className }: MessageListProps) {
 
   const title = searching ? t("search.title") : mailboxTitle(mailboxId, folders, accounts);
   // From the folders: the list may not have loaded all of it.
-  const unreadCount = (folder ? [folder] : unifiedInboxes(folders, accounts)).reduce(
-    (sum, f) => sum + f.unreadCount,
-    0,
-  );
+  const listedFolders = folder ? [folder] : unifiedFolders(mailboxId, folders, accounts);
+  const unreadCount = listedFolders.reduce((sum, f) => sum + f.unreadCount, 0);
   const accountColors = new Map(accounts.map((a) => [a.id, a.color]));
-  // Search results span all accounts, the unified inbox those in it.
+  // Search results span all accounts, a unified mailbox those in the unified inbox.
   const showAccountColor = searching
     ? accounts.length > 1
-    : mailboxId === UNIFIED_INBOX && accounts.filter((a) => a.inUnifiedInbox).length > 1;
+    : !folder && accounts.filter((a) => a.inUnifiedInbox).length > 1;
   const listedCount = messages.reduce((sum, row) => sum + row.messageIds.length, 0);
   // Older mail on the server, once the list shows all that is cached; not while filtering,
   // when the list shows less than is cached.
@@ -270,8 +285,8 @@ export function MessageList({ className }: MessageListProps) {
   const ownAddresses = new Set(accounts.map((a) => a.emailAddress.toLowerCase()));
 
   const refresh = () => {
-    if (folder && folder.role !== "inbox") {
-      void syncFolder(folder, { force: true });
+    if (mailboxId !== UNIFIED_INBOX && folder?.role !== "inbox") {
+      for (const each of listedFolders) void syncFolder(each, { force: true });
     } else {
       for (const id of accountIds) void syncAccount(id);
     }

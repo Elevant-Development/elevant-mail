@@ -25,7 +25,8 @@ import { EmptyState } from "./EmptyState";
 import { InvitationCard } from "./InvitationCard";
 import { LinkAddress } from "./LinkAddress";
 import { type DeceptiveLink, LinkWarningDialog } from "./LinkWarningDialog";
-import { type MailLook, SafeHtmlMail } from "./SafeHtmlMail";
+import { mailLook } from "./mail-look";
+import { SafeHtmlMail } from "./SafeHtmlMail";
 import { SelectionPanel } from "./SelectionPanel";
 
 interface MessageReaderProps {
@@ -124,7 +125,7 @@ interface MailViewProps {
   sent: boolean;
   /** In a conversation of several: the header folds the message up again. */
   onFold: (() => void) | null;
-  /** The other look than the default, light for adapted mail and dark for designed mail. */
+  /** The other look than the default: light for dark mail, dark for light mail. */
   switched: boolean;
   onSwitchLook: () => void;
   onLink: (url: string, text: string | null) => void;
@@ -153,13 +154,9 @@ function MailView({
   const clearListFilters = useUiStore((s) => s.clearListFilters);
   const dark = useResolvedMode() === "dark";
 
-  const look: MailLook = message?.htmlStyled
-    ? switched
-      ? "inverted"
-      : "paper"
-    : switched
-      ? "paper"
-      : "adapted";
+  const darkMail = useUiStore((s) => s.darkMail);
+
+  const look = mailLook({ styled: message?.htmlStyled ?? false, dark, darkMail, switched });
   const showsHtml = message?.bodyComplete === true && message.bodyHtml !== null;
 
   // Phrasing content only: in a conversation the header is the button that folds it up.

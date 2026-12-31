@@ -82,7 +82,7 @@ export const de = {
   "settings.reading": "Lesen",
   "settings.reading.unified": "Im gemeinsamen Posteingang",
   "settings.reading.unifiedHint":
-    "Diese Konten laufen in „Alle Posteingänge“ zusammen. Ohne Haken bleibt nur der eigene Posteingang des Kontos in der Seitenleiste.",
+    "Diese Konten laufen in „Alle Posteingänge“ zusammen. Ohne Haken bleibt nur der eigene Posteingang des Kontos in der Seitenleiste. Für „Alle Entwürfe“ und „Alles Gesendete“ gilt dasselbe.",
   "settings.reading.start": "Beim Start öffnen",
   "settings.reading.markRead": "Als gelesen markieren",
   "settings.reading.markRead.now": "Sofort",
@@ -91,6 +91,11 @@ export const de = {
   "settings.reading.markRead.never": "Nie",
   "settings.reading.markReadHint":
     "So lange muss eine Mail offen sein, bis sie als gelesen gilt. Mit einer kurzen Pause markiert das Durchblättern mit j und k nicht alles. Bei „Nie“ geht es nur mit u oder dem Knopf.",
+  "settings.reading.darkMail": "Gestaltete Mails im Dunkelmodus",
+  "settings.reading.darkMail.dark": "Dunkel",
+  "settings.reading.darkMail.light": "Hell, wie verschickt",
+  "settings.reading.darkMailHint":
+    "Newsletter und andere Mails mit eigenem Design. Dunkel kehrt ihre Farben um, Bilder behalten ihre. Sieht eine Mail so nicht gut aus, schaltet der Knopf neben dem Datum sie um.",
   "settings.reading.images": "Bilder immer laden von",
   "settings.reading.imagesEmpty":
     "Noch von niemandem. In einer Mail mit blockierten Bildern geht das über „Immer von …“.",
@@ -235,6 +240,9 @@ export const de = {
 
   "sidebar.unifiedInbox": "Alle Posteingänge",
   "sidebar.someInboxes": "Posteingänge",
+  "sidebar.unified.drafts": "Alle Entwürfe",
+  "sidebar.unified.sent": "Alles Gesendete",
+  "sidebar.allAccounts": "Alle Konten",
   "sidebar.addAccount": "Konto hinzufügen",
 
   "folder.inbox": "Posteingang",
@@ -609,10 +617,15 @@ export const de = {
   "settings.account.signaturePlacement.above": "Über dem Zitat",
   "settings.account.signaturePlacement.below": "Unter dem Zitat",
   "settings.account.signatureUseHint":
-    "Wo sie fehlt, fügt „Signatur einfügen“ in der Leiste über dem Text sie ein: unter der Zeile mit dem Cursor.",
-  "compose.insertSignature": "Signatur einfügen",
-  "compose.noSignature": "Für dieses Konto ist keine Signatur hinterlegt.",
-  "compose.noSignatureAction": "Lege sie in den Einstellungen des Kontos unter „Signatur“ an.",
+    "Beim Schreiben fügt „Signatur“ in der Leiste über dem Text sie ein, wo sie fehlt, und tauscht oder entfernt sie.",
+  "compose.signature": "Signatur",
+  "compose.signature.insert": "Signatur einfügen",
+  "compose.signature.replace": "Ersetzen durch Signatur von",
+  "compose.signature.move": "Zum Cursor verschieben",
+  "compose.signature.remove": "Aus dieser Mail entfernen",
+  "compose.signature.edit": "Signatur des Kontos bearbeiten",
+  "compose.signature.create": "Signatur für dieses Konto anlegen",
+  "compose.signature.editHere": "Klicken, um die Signatur nur in dieser Mail zu ändern",
   "settings.account.signatureEditor": "Schreiben",
   "settings.account.signaturePaste": "HTML einfügen",
   "settings.account.signaturePastePlaceholder": "<table>…</table>",

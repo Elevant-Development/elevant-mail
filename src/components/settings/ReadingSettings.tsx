@@ -20,7 +20,7 @@ const row =
 
 /**
  * Which accounts the unified inbox brings together, where the app opens, when an opened mail
- * counts as read, and whose images always load.
+ * counts as read, how designed mail looks in dark mode, and whose images always load.
  */
 export function ReadingSettings() {
   const { data: accounts = [] } = useAccounts();
@@ -29,6 +29,8 @@ export function ReadingSettings() {
   const setStartAccount = useUiStore((s) => s.setStartAccount);
   const delay = useUiStore((s) => s.markReadDelay);
   const setDelay = useUiStore((s) => s.setMarkReadDelay);
+  const darkMail = useUiStore((s) => s.darkMail);
+  const setDarkMail = useUiStore((s) => s.setDarkMail);
   const { data: senders = [] } = useImageSenders();
   const setImageSender = useSetImageSender();
 
@@ -135,6 +137,27 @@ export function ReadingSettings() {
           onChange={(key) => setDelay(delays[key])}
         />
         <p className={hint}>{t("settings.reading.markReadHint")}</p>
+      </section>
+
+      <section>
+        <Segmented
+          label={t("settings.reading.darkMail")}
+          value={darkMail ? "dark" : "light"}
+          options={[
+            {
+              value: "dark",
+              label: t("settings.reading.darkMail.dark"),
+              icon: <Icon name="moon" />,
+            },
+            {
+              value: "light",
+              label: t("settings.reading.darkMail.light"),
+              icon: <Icon name="sun" />,
+            },
+          ]}
+          onChange={(value) => setDarkMail(value === "dark")}
+        />
+        <p className={hint}>{t("settings.reading.darkMailHint")}</p>
       </section>
 
       <section>

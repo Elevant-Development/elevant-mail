@@ -1,7 +1,21 @@
 import { describe, expect, it } from "vitest";
 
-import { buildFolderTree, type FolderNode, shownUnread, unreadBelow } from "./folders";
-import type { Folder, FolderRole } from "./tauri";
+import {
+  buildFolderTree,
+  type FolderNode,
+  mailboxTitle,
+  shownUnread,
+  unifiedFolders,
+  unreadBelow,
+} from "./folders";
+import {
+  type Account,
+  type Folder,
+  type FolderRole,
+  UNIFIED_DRAFTS,
+  UNIFIED_INBOX,
+  UNIFIED_SENT,
+} from "./tauri";
 
 function folder(path: string, role: FolderRole | null = null, unreadCount = 0): Folder {
   const pathNames = path.split("/");
@@ -80,5 +94,40 @@ describe("buildFolderTree", () => {
     expect(shownUnread(folder("[Gmail]/Alle Nachrichten", "all", 11144))).toBe(0);
     expect(shownUnread(folder("INBOX", "inbox", 12))).toBe(12);
     expect(shownUnread(folder("Kunden", null, 3))).toBe(3);
+  });
+});
+
+describe("unified mailboxes", () => {
+  const account = (id: string, inUnifiedInbox = true): Account => ({
+    id,
+    displayName: id,
+    emailAddress: `${id}@example.org`,
+    color: "#2da89a",
+    inUnifiedInbox,
+  });
+  const folders = ["one", "two"].flatMap((accountId) =>
+    (["inbox", "drafts", "sent", "trash"] as const).map((role) => ({
+      ...folder(role, role),
+      id: `${accountId}:${role}`,
+      accountId,
+    })),
+  );
+  const ids = (mailboxId: string, accounts: Account[]) =>
+    unifiedFolders(mailboxId, folders, accounts).map((f) => f.id);
+
+  it("bring together the folders of the accounts in the unified inbox", () => {
+    const all = [account("one"), account("two")];
+    expect(ids(UNIFIED_INBOX, all)).toEqual(["one:inbox", "two:inbox"]);
+    expect(ids(UNIFIED_DRAFTS, all)).toEqual(["one:drafts", "two:drafts"]);
+    expect(ids(UNIFIED_SENT, [account("one"), account("two", false)])).toEqual(["one:sent"]);
+    expect(ids("one:sent", all)).toEqual([]);
+  });
+
+  it("say in the title whether all accounts are in", () => {
+    const all = [account("one"), account("two")];
+    expect(mailboxTitle(UNIFIED_SENT, folders, all)).toBe("Gesendet · Alle Konten");
+    expect(mailboxTitle(UNIFIED_DRAFTS, folders, [account("one"), account("two", false)])).toBe(
+      "Entwürfe",
+    );
   });
 });
